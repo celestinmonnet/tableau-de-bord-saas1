@@ -3,63 +3,95 @@ import { getStore } from "@netlify/blobs";
 const STORE = "saas1-dashboard";
 const KEY = "state";
 
-function codeOk(req) {
-  const expected = process.env.DASHBOARD_CODE || "";
-  if (!expected) return false;
-  const got =
-    req.headers.get("x-dashboard-code") ||
-    req.headers.get("X-Dashboard-Code") ||
-    "";
-  return got === expected;
+function expectedCode() {
+  return process.env.DASHBOARD_CODE || "";
 }
 
-function json(status, body) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
+function readCode(event) {
+  const h = event.headers || {};
+  return (
+    h["x-dashboard-code"] ||
+    h["X-Dashboard-Code"] ||
+    h["x-Dashboard-Code"] ||
+    ""
+  );
 }
 
-export default async (req) => {
-  if (!codeOk(req)) {
-    return json(401, { error: "code_invalide" });
+export async function handler(event) {
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+  };
+
+  const expected = expectedCode();
+  if (!expected || readCode(event) !== expected) {
+    return {
+      statusCode: 401,
+      headers,
+      body: JSON.stringify({ error: "code_invalide" }),
+    };
   }
 
-  const store = getStore(STORE);
+  const store = getStore({ name: STORE, consistency: "strong" });
+  const method = event.httpMethod || "GET";
 
-  if (req.method === "GET") {
-    const raw = await store.get(KEY, { type: "text" });
-    if (!raw) {
-      return json(200, { empty: true, data: null });
+  try {
+    if (method === "GET") {
+      const raw = await store.get(KEY, { type: "text" });
+      if (!raw) {
+        return {
+          statusCode: 200,
+          headers,
+          body: JSON.stringify({ empty: true, data: null }),
+        };
+      }
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({ empty: false, data: JSON.parse(raw) }),
+      };
     }
-    try {
-      return json(200, { empty: false, data: JSON.parse(raw) });
-    } catch {
-      return json(500, { error: "donnees_corrompues" });
+
+    if (method === "PUT") {
+      let body;
+      try {
+        body = JSON.parse(event.body || "{}");
+      } catch {
+        return {
+          statusCode: 400,
+          headers,
+          body: JSON.stringify({ error: "json_invalide" }),
+        };
+      }
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        return {
+          statusCode: 400,
+          headers,
+          body: JSON.stringify({ error: "payload_invalide" }),
+        };
+      }
+      body._savedAt = Date.now();
+      await store.set(KEY, JSON.stringify(body));
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({ ok: true, savedAt: body._savedAt }),
+      };
     }
+
+    return {
+      statusCode: 405,
+      headers,
+      body: JSON.stringify({ error: "methode" }),
+    };
+  } catch (err) {
+    return {
+      statusCode: 500,
+      headers,
+      body: JSON.stringify({
+        error: "serveur",
+        detail: String(err && err.message ? err.message : err),
+      }),
+    };
   }
-
-  if (req.method === "PUT") {
-    let body;
-    try {
-      body = await req.json();
-    } catch {
-      return json(400, { error: "json_invalide" });
-    }
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return json(400, { error: "payload_invalide" });
-    }
-    body._savedAt = Date.now();
-    await store.set(KEY, JSON.stringify(body));
-    return json(200, { ok: true, savedAt: body._savedAt });
-  }
-
-  return json(405, { error: "methode" });
-};
-
-export const config = {
-  path: "/api/state",
-};
+}
