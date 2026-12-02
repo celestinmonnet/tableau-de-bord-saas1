@@ -34,7 +34,7 @@ export async function handler(event, context) {
     };
   }
 
-  const store = getStore({ name: STORE, consistency: "strong" });
+  const store = getStore(STORE);
   const method = event.httpMethod || "GET";
 
   try {
