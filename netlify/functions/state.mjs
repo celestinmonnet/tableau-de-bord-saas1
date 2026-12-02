@@ -1,4 +1,4 @@
-import { getStore } from "@netlify/blobs";
+import { connectLambda, getStore } from "@netlify/blobs";
 
 const STORE = "saas1-dashboard";
 const KEY = "state";
@@ -17,7 +17,9 @@ function readCode(event) {
   );
 }
 
-export async function handler(event) {
+export async function handler(event, context) {
+  connectLambda(event);
+
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
