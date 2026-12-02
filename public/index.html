@@ -669,6 +669,20 @@ async function createNetlifyDb(code){
   const clone=o=>JSON.parse(JSON.stringify(o));
   const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
+  function fillFromSeed(data){
+    const seed=seedObj();
+    let changed=false;
+    Object.keys(seed).forEach(k=>{
+      if(!(k in data) || data[k]==null){data[k]=seed[k];changed=true;return}
+      if(seed[k] && typeof seed[k]==='object' && !Array.isArray(seed[k])){
+        if(!data[k] || typeof data[k]!=='object'){data[k]=seed[k];changed=true;return}
+        Object.keys(seed[k]).forEach(id=>{
+          if(!(id in data[k])){data[k][id]=seed[k][id];changed=true}
+        });
+      }
+    });
+    return changed;
+  }
   async function pull(){
     const res=await fetch('/api/state',{headers:headers(),cache:'no-store'});
     if(res.status===401)throw Object.assign(new Error('auth'),{code:'revoked'});
@@ -680,6 +694,7 @@ async function createNetlifyDb(code){
       return;
     }
     S=payload.data;
+    if(fillFromSeed(S)) await push(true);
     lastSaved=Number(S._savedAt)||0;
   }
   async function push(force){
