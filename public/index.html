@@ -662,8 +662,8 @@ function askCode(){
 }
 async function createNetlifyDb(code){
   const headers=()=>({'Content-Type':'application/json','X-Dashboard-Code':code});
-  let S=null;const subs={};let saveTimer=null;let pollTimer=null;let busy=false;let lastSaved=0;
-  const snap=c=>({docs:Object.entries(S[c]||{}).map(([id,v])=>({id,exists:true,data:()=>v})),metadata:{fromCache:false,hasPendingWrites:false}});
+  let S=null;const subs={};let saveTimer=null;let pollTimer=null;let busy=false;let dirty=false;let pushQueued=false;let lastSaved=0;
+  const snap=c=>({docs:Object.entries(S[c]||{}).map(([id,v])=>({id,exists:true,data:()=>v})),metadata:{fromCache:false,hasPendingWrites:dirty||busy}});
   const emit=c=>(subs[c]||[]).forEach(cb=>cb(snap(c)));
   const emitAll=()=>Object.keys(subs).forEach(emit);
   const clone=o=>JSON.parse(JSON.stringify(o));
@@ -683,6 +683,19 @@ async function createNetlifyDb(code){
     });
     return changed;
   }
+  /* garde les docs locaux absents du remote (evite qu'un poll efface une note pas encore vue en ligne) */
+  function mergeKeepLocal(remote,local){
+    const out=clone(remote||{});
+    Object.keys(local||{}).forEach(k=>{
+      if(k==='_savedAt')return;
+      if(!local[k]||typeof local[k]!=='object'||Array.isArray(local[k]))return;
+      if(!out[k]||typeof out[k]!=='object')out[k]={};
+      Object.keys(local[k]).forEach(id=>{
+        if(!(id in out[k]))out[k][id]=clone(local[k][id]);
+      });
+    });
+    return out;
+  }
   async function pull(){
     const res=await fetch('/api/state',{headers:headers(),cache:'no-store'});
     if(res.status===401)throw Object.assign(new Error('auth'),{code:'revoked'});
@@ -698,27 +711,38 @@ async function createNetlifyDb(code){
     lastSaved=Number(S._savedAt)||0;
   }
   async function push(force){
-    if(busy&&!force)return;
+    if(busy){pushQueued=true;return}
     busy=true;setStatus('saving');
     try{
-      const body=Object.assign({},S,{_savedAt:Date.now()});
+      const body=Object.assign({},clone(S),{_savedAt:Date.now()});
       const res=await fetch('/api/state',{method:'PUT',headers:headers(),body:JSON.stringify(body)});
       if(res.status===401)throw Object.assign(new Error('auth'),{code:'revoked'});
       if(!res.ok)throw new Error('save');
       const out=await res.json();
       S._savedAt=out.savedAt||body._savedAt;
       lastSaved=Number(S._savedAt)||Date.now();
+      dirty=false;
       setStatus('ok');
-    }finally{busy=false}
+    }catch(e){
+      dirty=true;
+      throw e;
+    }finally{
+      busy=false;
+      if(pushQueued){pushQueued=false;scheduleSave()}
+    }
   }
   function scheduleSave(){
+    dirty=true;
     clearTimeout(saveTimer);
-    saveTimer=setTimeout(()=>{push(false).catch(e=>{if(e&&e.code==='revoked')lockRO();else setStatus('err')})},400);
+    saveTimer=setTimeout(()=>{
+      saveTimer=null;
+      push(false).catch(e=>{if(e&&e.code==='revoked')lockRO();else setStatus('err')});
+    },400);
   }
   await pull();
 
   pollTimer=setInterval(async()=>{
-    if(busy||editing||formFocus||document.hidden)return;
+    if(busy||dirty||saveTimer||editing||formFocus||document.hidden||inflight)return;
     try{
       const res=await fetch('/api/state',{headers:headers(),cache:'no-store'});
       if(!res.ok)return;
@@ -726,7 +750,13 @@ async function createNetlifyDb(code){
       if(payload.empty||!payload.data)return;
       const remoteAt=Number(payload.data._savedAt)||0;
       if(remoteAt>lastSaved){
-        S=payload.data;lastSaved=remoteAt;emitAll();
+        if(busy||dirty)return;
+        const merged=mergeKeepLocal(payload.data,S);
+        const kept=JSON.stringify(merged)!==JSON.stringify(Object.assign({},payload.data));
+        S=merged;
+        lastSaved=remoteAt;
+        emitAll();
+        if(kept)scheduleSave();
       }
     }catch(e){}
   },4000);
@@ -734,14 +764,14 @@ async function createNetlifyDb(code){
   const ref=path=>{
     const [c,id]=path.split('/');
     return {id,path,
-      set:async v=>{(S[c]=S[c]||{})[id]=clone(v);emit(c);scheduleSave()},
-      update:async v=>{if(!S[c]||!S[c][id])throw {code:'invalid_argument'};S[c][id]=Object.assign({},S[c][id],clone(v));emit(c);scheduleSave()},
-      delete:async()=>{if(S[c])delete S[c][id];emit(c);scheduleSave()}};
+      set:async v=>{(S[c]=S[c]||{})[id]=clone(v);dirty=true;emit(c);scheduleSave()},
+      update:async v=>{if(!S[c]||!S[c][id])throw {code:'invalid_argument'};S[c][id]=Object.assign({},S[c][id],clone(v));dirty=true;emit(c);scheduleSave()},
+      delete:async()=>{if(S[c])delete S[c][id];dirty=true;emit(c);scheduleSave()}};
   };
   return {doc:ref,
     collection:c=>({doc:id=>ref(c+'/'+(id||rid())),onSnapshot:cb=>{(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>cb(snap(c)),0);return ()=>{}}}),
     exportData:()=>clone(S),
-    importData:async o=>{S=clone(o);await push(true);emitAll()}};
+    importData:async o=>{S=clone(o);dirty=true;await push(true);emitAll()}};
 }
 
 /* sans Claude : les données restent dans ce navigateur */
