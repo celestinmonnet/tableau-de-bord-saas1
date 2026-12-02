@@ -669,6 +669,12 @@ const DELMSG={items:'Supprimé',notes:'Idée supprimée',sessions:'Session suppr
 
 /* événements */
 document.addEventListener('click',e=>{
+  const toc=e.target.closest('.plan-toc a[href^="#"]');
+  if(toc){
+    const id=decodeURIComponent(toc.getAttribute('href').slice(1));
+    const el=document.getElementById(id);
+    if(el){e.preventDefault();showTab('plan');history.replaceState(null,'','#'+id);setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),0);return}
+  }
   const tb=e.target.closest('[data-tab]');if(tb){showTab(tb.dataset.tab,true);return}
   const b=e.target.closest('[data-act]');if(b){
     if(ro||!db)return;
@@ -745,7 +751,14 @@ function showTab(t,push){
   TABS.forEach(x=>{$('view-'+x).hidden=x!==t});
   if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
 }
-function fromHash(){const h=location.hash.slice(1);if(h==='plan'||h==='idees'||h==='temps')showTab(h);else{showTab('bp');if(/^s[0-4]$/.test(h)){const el=$(h);if(el)el.scrollIntoView()}}}}}
+function fromHash(){
+  const h=location.hash.slice(1);
+  if(h==='plan'||h==='idees'||h==='temps'){showTab(h);return}
+  if(/^s[0-4]$/.test(h)){showTab('bp');const el=$(h);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const target=h?document.getElementById(h):null;
+  if(target&&target.closest('#view-plan')){showTab('plan');setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),0);return}
+  showTab('bp');
+}}}
 window.addEventListener('hashchange',fromHash);
 
 /* noms */
