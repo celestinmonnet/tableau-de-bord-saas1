@@ -186,6 +186,31 @@ footer{color:var(--mute);font-size:14px}
 .gatebox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
 .gatebox h2{margin:0 0 8px}
 .gateerr{color:var(--brick);font-size:14px;margin-top:8px;min-height:1.2em}
+
+/* business plan tab */
+.plan-read{max-width:70ch}
+.plan-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 18px}
+.plan-toc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:22px}
+.plan-toc h3{margin:0 0 8px}
+.plan-toc ol{margin:0;padding-left:1.2em}
+.plan-toc a{color:var(--ink);font-weight:500;text-decoration:none}
+.plan-toc a:hover{color:var(--brick)}
+.plan-table{overflow-x:auto;margin:14px 0}
+.plan-table table{width:100%;border-collapse:collapse;font-size:15px}
+.plan-table th,.plan-table td{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.plan-table thead th{border-top:0;color:var(--mute);font-size:13px}
+.plan-claude{margin:14px 0;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.plan-claude > :first-child{margin-top:0}
+#view-plan .plan-read h2{margin-top:28px}
+#view-plan .plan-read h3{margin-top:18px}
+@media print{
+  body *{visibility:hidden !important}
+  #view-plan,#view-plan *{visibility:visible !important}
+  #view-plan{display:block!important;position:absolute;left:0;top:0;width:100%}
+  .tabs,.gate,.toast,.localbar,.plan-actions,.status{display:none!important}
+  body{background:#fff;color:#000}
+}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -212,10 +237,225 @@ footer{color:var(--mute);font-size:14px}
 </div></header>
 
 <nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
-  <button class="tab" role="tab" type="button" data-tab="bp" aria-selected="true">Le BP</button>
+  <button class="tab" role="tab" type="button" data-tab="plan" aria-selected="false">Business plan</button>
+  <button class="tab" role="tab" type="button" data-tab="bp" aria-selected="true">Les étapes</button>
   <button class="tab" role="tab" type="button" data-tab="idees" aria-selected="false">Nos idées <span class="pill" id="pillIdees">0</span></button>
   <button class="tab" role="tab" type="button" data-tab="temps" aria-selected="false">Le temps <i class="live" id="liveDot" hidden></i></button>
 </div></nav>
+
+
+<div id="view-plan" class="view" hidden>
+  <section class="band"><div class="wrap plan-read">
+    <div class="plan-actions">
+      <button class="btn ghost" type="button" id="printPlan">Imprimer le business plan</button>
+    </div>
+    <nav class="plan-toc" aria-label="Sommaire"><h3>Sommaire</h3><ol><li><a href="#notre-projet">Notre projet</a></li><li><a href="#le-sch-ma-du-saas">Le schéma du SaaS</a></li><li><a href="#notre-quipe-et-nos-moyens">Notre équipe et nos moyens</a></li><li><a href="#tape-1-la-maquette">Étape 1 : la maquette</a></li><li><a href="#tape-2-la-construction-du-saas">Étape 2 : la construction du SaaS</a></li><li><a href="#tape-3-le-plan-marketing">Étape 3 : le plan marketing</a></li><li><a href="#tape-4-la-prospection-et-la-r-colte-de-data">Étape 4 : la prospection et la récolte de data</a></li><li><a href="#l-humain-au-centre">L&#x27;humain au centre</a></li><li><a href="#ce-qu-il-nous-reste-d-finir">Ce qu&#x27;il nous reste à définir</a></li><li><a href="#annexe-co-ts-et-temps-estim-s">Annexe : coûts et temps estimés</a></li></ol></nav>
+    <article class="plan-body">
+<h1>Business Plan SAAS 1</h1>
+<p>1er décembre 2026 · Célestin</p>
+<p>Ce business plan suit notre tableau et nos idées. Les passages marqués <strong>Idée de Claude</strong> sont des suggestions facultatives, à prendre ou à laisser.</p>
+<h2 id="notre-projet">Notre projet</h2>
+<p>Nous créons un SaaS qui permet aux PME et aux indépendants de se lancer sur les réseaux sociaux, Instagram et TikTok, avec un plan d&#x27;action clair.</p>
+<p><strong>Pour qui.</strong> Les PME et les indépendants de Suisse, en commençant par la Suisse romande.</p>
+<p><strong>Pourquoi.</strong> En Suisse, c&#x27;est quelque chose d&#x27;extrêmement peu développé, et la demande est forte. Les entreprises avec qui nous avons été en contact nous l&#x27;ont dit : elles investissent du temps et de l&#x27;argent dans la création de contenu sur les réseaux, qui est aujourd&#x27;hui la chose la plus importante pour la visibilité d&#x27;une entreprise ou d&#x27;une personne. Notre idée part de ces retours réels, pas d&#x27;une idée à l&#x27;aveugle.</p>
+<p><strong>Notre fil conducteur.</strong> L&#x27;humain. Même si l&#x27;outil utilise l&#x27;IA, on veut que ça se ressente qu&#x27;il y a des humains derrière. On garde du recul, un œil humain, et on se met toujours à la place du client.</p>
+<p><strong>Notre plan en 4 étapes</strong>, dans l&#x27;ordre de notre tableau :</p>
+<ol><li>La maquette</li><li>La construction du SaaS</li><li>Le plan marketing</li><li>La prospection et la récolte de data</li></ol>
+<p>Nous avons le temps qu&#x27;il faut : chaque étape avance à notre rythme, sans date imposée.</p>
+<h3>Le marché et notre place</h3>
+<p>Aujourd&#x27;hui, une PME qui veut exister sur les réseaux a deux choix, et aucun ne marche vraiment pour elle :</p>
+<ol><li><strong>Le faire seule.</strong> Elle publie au hasard, manque d&#x27;idées et de temps, puis arrête pendant des semaines.</li><li><strong>Payer une agence ou un community manager.</strong> C&#x27;est efficace, mais cher, et hors de portée de la plupart des indépendants.</li></ol>
+<p>Notre SaaS se place entre les deux : un outil abordable qui donne à l&#x27;entreprise son plan d&#x27;action (quoi filmer, quoi dire, quand publier), avec des humains derrière.</p>
+<p><strong>Notre cible en détail.</strong> Les commerces, les artisans, les restaurants, les prestataires de services, les indépendants et les professions libérales. D&#x27;abord en Suisse romande, puis dans le reste de la Suisse.</p>
+<p><strong>Ce qui nous rend différents.</strong></p>
+<ol><li>Des scripts personnalisés pour le domaine de chaque client, pas des conseils généraux.</li><li>Un organigramme calé sur son vrai emploi du temps.</li><li>Une équipe locale et humaine derrière l&#x27;outil.</li></ol>
+<div class="claude plan-claude"><p><strong>Idée de Claude : quelques repères chiffrés.</strong> La Suisse comptait un peu plus de 630&#x27;000 entreprises marchandes en 2024, dont 99,7 % de PME (<a href="https://www.admin.ch/fr/newnsb/9ZWzuJGAbDn0" target="_blank" rel="noopener">OFS</a>). En face, un community manager freelance coûte en général 500 à 1&#x27;500 € par mois (<a href="https://copeps.fr/actualites/tarif-community-manager-freelance-par-mois/" target="_blank" rel="noopener">Copeps</a>) : nos formules se placent bien en dessous.</p></div>
+<h2 id="le-sch-ma-du-saas">Le schéma du SaaS</h2>
+<p>Notre SaaS se divise en trois formules. On commence par un réseau, on monte en ajoutant l&#x27;organigramme, et le pack complet réunit Instagram et TikTok.</p>
+<p><em>Notre schéma du tableau blanc · 3 formules, prix par mois : Formule 1 (49.99 CHF, Instagram ou TikTok) → Formule 2 (89.99 CHF, avec organigramme) → Pack complet (169.99 CHF, Instagram et TikTok, avec options). Boîte à idées : poste auto, script no face, générateur vidéo no face.</em></p>
+<div class="card plan-table"><table>
+<thead><tr><th>Formule</th><th>Prix par mois</th><th>Réseau</th><th>Ce qu&#x27;elle contient</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>49.99 CHF</td><td>Instagram ou TikTok, séparés</td><td>La génération de scripts personnalisés dans le domaine du client, et des idées de vidéos et de contenu</td></tr>
+<tr><td>2</td><td>89.99 CHF</td><td>Instagram ou TikTok, séparés</td><td>Tout ce que contient la formule 1, plus un organigramme intégré, personnalisé selon le planning du client</td></tr>
+<tr><td>3</td><td>169.99 CHF</td><td>Instagram et TikTok ensemble</td><td>Tout ce que contiennent les formules 1 et 2, plus des options : peut être LinkedIn, et des générateurs de vidéos motion design de type no face</td></tr>
+</tbody></table></div>
+<p>D&#x27;autres idées sont bienvenues pour enrichir chaque formule.</p>
+<h3>Les formules en détail</h3>
+<p>Le schéma se lit de bas en haut : le client commence par un réseau, puis peut monter de formule quand il veut aller plus loin.</p>
+<p><strong>Formule 1 : se lancer, 49.99 CHF.</strong> Le client choisit Instagram ou TikTok et indique son domaine. Le SaaS lui génère :</p>
+<ol><li>Des scripts personnalisés dans son domaine : l&#x27;accroche, ce qu&#x27;il filme, ce qu&#x27;il dit, la légende.</li><li>Des idées de vidéos et de contenu adaptées à son métier.</li></ol>
+<p>Pour qui : l&#x27;indépendant qui veut enfin commencer, sans savoir par où.</p>
+<p><strong>Formule 2 : tenir le rythme, 89.99 CHF.</strong> Tout ce que contient la formule 1, plus l&#x27;organigramme intégré. Le client donne son emploi du temps, et le SaaS construit son organigramme personnel : quel jour filmer, quand publier, quelle idée pour quelle vidéo.</p>
+<p>Pour qui : l&#x27;entreprise qui a déjà essayé, mais n&#x27;arrive pas à être régulière.</p>
+<p><strong>Formule 3 : le pack complet, 169.99 CHF.</strong> Instagram et TikTok ensemble, avec tout ce que contiennent les formules 1 et 2, adapté à chaque réseau. Plus les options à l&#x27;étude : LinkedIn, le générateur de vidéos motion design no face, les scripts no face, et la publication automatique.</p>
+<p>Pour qui : la PME qui veut être présente partout, sans y passer ses journées.</p>
+<div class="claude plan-claude"><p><strong>Idées de Claude</strong></p>
+<ol><li>Le script no face, déjà dans votre case idées, pourrait aussi exister dès la formule 1, pour les clients pas à l&#x27;aise face caméra.</li><li>Deux formules 2 coûtent 179.98 CHF, le pack 169.99 CHF. Ajouter au pack une option qu&#x27;il est seul à avoir (LinkedIn ou le générateur no face) rendrait le choix plus évident.</li><li>Un abonnement annuel avec deux mois offerts fidéliserait les clients et vous donnerait de la trésorerie d&#x27;avance.</li></ol></div>
+<h2 id="notre-quipe-et-nos-moyens">Notre équipe et nos moyens</h2>
+<p>Nous sommes deux associés. Nous n&#x27;avons pas de formation de développeur, mais nous créons déjà des sites pour des entreprises en vibe coding, et nous nous en sortons de mieux en mieux.</p>
+<div class="card plan-table"><table>
+<thead><tr><th>Moyen</th><th>Ce que nous avons</th></tr></thead>
+<tbody>
+<tr><td>Outils</td><td>Cursor pour coder, Claude pour écrire des prompts efficaces, GitHub, Vercel et Supabase que nous maîtrisons bien</td></tr>
+<tr><td>Temps</td><td>Illimité : nous avançons étape par étape, sans date imposée</td></tr>
+<tr><td>Budget</td><td>Limité pour l&#x27;instant, à définir selon les abonnements à mettre en place</td></tr>
+<tr><td>Position</td><td>Nous sommes les développeurs : nous construisons avec l&#x27;œil du développeur, puis nous testons avec l&#x27;œil du client</td></tr>
+</tbody></table></div>
+<h3>Les abonnements à prévoir</h3>
+<p>Notre budget dépend des abonnements. Voici ceux dont nous aurons besoin, étape par étape, pour les choisir au bon moment :</p>
+<div class="card plan-table"><table>
+<thead><tr><th>Abonnement</th><th>À quoi il sert</th><th>À partir de quelle étape</th></tr></thead>
+<tbody>
+<tr><td>Cursor et Claude</td><td>Coder et écrire nos prompts</td><td>Déjà en place</td></tr>
+<tr><td>GitHub</td><td>Le code et le travail à deux</td><td>Étape 1</td></tr>
+<tr><td>Vercel</td><td>La mise en ligne</td><td>Étape 1 (gratuit pour tester, payant pour vendre)</td></tr>
+<tr><td>Supabase</td><td>La base de données et les comptes</td><td>Étape 2</td></tr>
+<tr><td>L&#x27;API d&#x27;une IA</td><td>La génération des scripts et des idées</td><td>Étape 2</td></tr>
+<tr><td>Le paiement en ligne</td><td>Les abonnements des clients</td><td>Étape 2</td></tr>
+<tr><td>Un outil de motion design</td><td>Les vidéos no face</td><td>Étape 3</td></tr>
+<tr><td>Le logiciel mail de prospection</td><td>Les mails en volume</td><td>Étape 3 et 4</td></tr>
+</tbody></table></div>
+<div class="claude plan-claude"><p><strong>Idées de Claude</strong></p>
+<ol><li><strong>Quelques prix pour se repérer.</strong> Vercel Pro coûte 20 $ par utilisateur et par mois (<a href="https://vercel.com/pricing" target="_blank" rel="noopener">Vercel</a>), Supabase Pro 25 $ par mois et par organisation (<a href="https://supabase.com/pricing.md" target="_blank" rel="noopener">Supabase</a>). L&#x27;API Claude se paie à l&#x27;usage, avec un achat minimum de 5 $ de crédits (<a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic</a>).</li><li><strong>Se répartir les rôles.</strong> L&#x27;un plutôt sur la construction (Cursor, structure, connecteurs), l&#x27;autre plutôt sur le contenu et le marché (fiches métier, motion design, prospection). Les deux décident ensemble, et chacun relit le travail de l&#x27;autre.</li></ol></div>
+<h2 id="tape-1-la-maquette">Étape 1 : la maquette</h2>
+<p>La maquette est notre point de départ : un espace très neutre, pensé pour nous, les développeurs, dans lequel nous monterons ensuite le SaaS selon nos idées et ce business plan.</p>
+<p><strong>Ce qu&#x27;on met dans la maquette</strong></p>
+<ol><li>Le schéma de notre tableau, c&#x27;est à dire nos offres Instagram et TikTok.</li><li>Les offres affichées sur la page d&#x27;accueil.</li><li>L&#x27;aspect visuel de base, sans travailler le design.</li></ol>
+<p><strong>Ce que la maquette n&#x27;est pas</strong></p>
+<ol><li>Ce n&#x27;est pas encore le produit utilisé par un client.</li><li>Ce n&#x27;est pas le design final : il viendra à la fin de l&#x27;étape 2.</li></ol>
+<p><strong>À quoi elle sert.</strong> C&#x27;est la base où l&#x27;on peut tester tout ce qu&#x27;on construit dans les étapes suivantes.</p>
+<h3>Comment on monte la maquette</h3>
+<ol><li><strong>Le projet.</strong> Nous créons le projet avec Cursor, le dépôt GitHub et la mise en ligne sur Vercel dès le départ. Chaque modification part en ligne toute seule : on voit tout de suite ce qu&#x27;on construit.</li><li><strong>La page d&#x27;accueil et le schéma.</strong> Nous y mettons nos trois formules, dans la logique du tableau : Instagram et TikTok à 49.99 CHF, puis à 89.99 CHF avec l&#x27;organigramme, et le pack complet à 169.99 CHF. Pour chaque formule : son prix, son réseau et ce qu&#x27;elle contient.</li><li><strong>Les emplacements du futur SaaS.</strong> Nous créons les pages vides et la navigation des parties à venir : espace client, générateur de scripts, idées de vidéos, organigramme. Juste la place, sans le contenu : chaque morceau de l&#x27;étape 2 saura où se brancher.</li><li><strong>Un style neutre.</strong> Une police, du noir et du blanc, des blocs simples. Le design viendra à la fin de l&#x27;étape 2.</li><li><strong>La vérification.</strong> Nous ouvrons la maquette sur téléphone et sur ordinateur, et nous vérifions que tout s&#x27;affiche et que chaque lien mène quelque part.</li></ol>
+<p><strong>Ce qu&#x27;on obtient :</strong> un lien en ligne, la page d&#x27;accueil avec nos offres, et le squelette du SaaS prêt à être rempli.</p>
+<div class="claude plan-claude"><p><strong>Idées de Claude</strong></p>
+<ol><li>Mettre les offres (noms, prix, contenu) dans un seul fichier : si un prix change, on le modifie à un seul endroit et il change partout.</li><li>Prévoir une page « atelier » réservée à vous deux, invisible pour les clients, où tester chaque morceau en construction avant de le brancher.</li></ol>
+<p><strong>Fin de l&#x27;étape.</strong> Une maquette en ligne, neutre, avec la page d&#x27;accueil et nos offres, prête à accueillir la construction du SaaS.</p></div>
+<h2 id="tape-2-la-construction-du-saas">Étape 2 : la construction du SaaS</h2>
+<p>C&#x27;est l&#x27;étape la plus conséquente : nous montons le SaaS lui même, étape par étape, sur la base de la maquette. Elle suit l&#x27;ordre de notre tableau : la base, la structure, les connecteurs, le test continu, puis le design.</p>
+<h3>1. La base</h3>
+<p>Nous construisons le SaaS sur la maquette de l&#x27;étape 1.</p>
+<p>Le cœur de cette base, c&#x27;est <strong>l&#x27;IA</strong> qui répond à la demande des clients. Nous la spécialisons et la formons pour qu&#x27;elle connaisse chaque corps de métier.</p>
+<h3>2. La structure</h3>
+<p>Nous mettons en place la structure complète : tout ce que nous allons construire et connecter pour rendre le SaaS fonctionnel.</p>
+<h3>3. Les connecteurs</h3>
+<div class="card plan-table"><table>
+<thead><tr><th>Connecteur</th><th>Son rôle</th></tr></thead>
+<tbody>
+<tr><td>GitHub</td><td>Le code et son historique</td></tr>
+<tr><td>Vercel</td><td>La mise en ligne du SaaS</td></tr>
+<tr><td>Supabase</td><td>La base de données et les comptes clients</td></tr>
+<tr><td>Et les autres selon les besoins</td><td>À définir au fil de la construction</td></tr>
+</tbody></table></div>
+<h3>4. Ce que le logiciel doit faire pour chaque client</h3>
+<ol><li>Personnaliser chaque recherche d&#x27;exemples de vidéos.</li><li>Personnaliser chaque script, dans le domaine du client.</li><li>Pour les formules 2 et 3 : créer l&#x27;organigramme personnel de chacun, calé sur son emploi du temps.</li></ol>
+<h3>5. Le test continu</h3>
+<p>Tout au long de la construction, nous testons chaque partie dans la maquette, au fur et à mesure.</p>
+<h3>6. Le design</h3>
+<p>À la fin de l&#x27;étape, nous travaillons le design pour avoir un produit fini, prêt à la vente.</p>
+<h3>Comment on construit chaque partie</h3>
+<p><strong>1. La base et l&#x27;IA par métier</strong></p>
+<ol><li>Nous choisissons le modèle d&#x27;IA et nous le branchons côté serveur, jamais dans le navigateur du client.</li><li>Nous écrivons les consignes qui donnent à l&#x27;IA notre ton : humain, simple, en français de Suisse romande.</li><li>Nous formons l&#x27;IA métier par métier. Concrètement, pour chaque corps de métier, une fiche de connaissances : le vocabulaire, les questions des clients, les saisons, les formats de vidéos qui marchent, ce qu&#x27;il ne faut jamais dire, et quelques exemples de bons scripts.</li><li>Nous testons chaque métier : nous générons une série de scripts, nous les relisons à deux, et nous corrigeons la fiche jusqu&#x27;à ce que le résultat sonne juste.</li></ol>
+<p><strong>2. La structure</strong></p>
+<p>Tout ce que le SaaS doit savoir et garder :</p>
+<ol><li>Les comptes clients : inscription et connexion.</li><li>Le profil du client : son domaine, sa ville, ses clients, son réseau, son emploi du temps.</li><li>Son abonnement : formule 1, 2 ou 3.</li><li>Ce que le SaaS produit pour lui : scripts, idées, organigrammes.</li></ol>
+<p><strong>3. Les connecteurs</strong></p>
+<ol><li>GitHub : chaque modification est enregistrée, et nous travaillons à deux sans nous gêner.</li><li>Vercel : la mise en ligne automatique à chaque modification.</li><li>Supabase : la base de données, les comptes clients et leur sécurité.</li><li>Puis l&#x27;API de l&#x27;IA, le paiement des abonnements, et l&#x27;envoi des mails automatiques (bienvenue, rappels, factures).</li></ol>
+<p><strong>4. La personnalisation</strong></p>
+<ol><li><strong>Les scripts :</strong> chaque script part du profil du client, de son métier et de son réseau.</li><li><strong>Les exemples de vidéos :</strong> nous constituons une bibliothèque de formats par métier, que le SaaS trie selon le domaine et le réseau de chaque client.</li><li><strong>L&#x27;organigramme (formules 2 et 3) :</strong> à partir de l&#x27;emploi du temps du client, le SaaS place les tournages et les publications dans sa semaine, et il s&#x27;adapte quand l&#x27;agenda change.</li></ol>
+<p><strong>5. Le test continu</strong></p>
+<ol><li>Chaque nouvelle partie est testée dans la maquette avant d&#x27;être branchée au reste.</li><li>Nous testons avec des profils fictifs de plusieurs métiers, en développeurs, pour voir si chaque cas fonctionne.</li><li>Nous tenons une liste des bugs et des idées d&#x27;amélioration, que nous traitons au fur et à mesure.</li></ol>
+<p><strong>6. Le design</strong></p>
+<p>Une fois tout fonctionnel : l&#x27;identité visuelle (nom, logo, couleurs, police), puis le design de chaque écran, en commençant par le téléphone, là où nos clients l&#x27;utiliseront le plus. Le design sert aussi de base au marketing de l&#x27;étape 3.</p>
+<div class="claude plan-claude"><p><strong>Idées de Claude</strong></p>
+<ol><li><strong>Les fiches métier</strong> déjà rédigées (restauration, beauté, immobilier, bâtiment, santé et sport, tourisme) peuvent servir de première version pour former l&#x27;IA.</li><li><strong>La sécurité :</strong> dans Supabase, activer la protection par compte (Row Level Security) sur chaque table, pour qu&#x27;un client ne voie jamais les données d&#x27;un autre.</li><li><strong>Le coût de l&#x27;IA :</strong> un mode test sans appel à l&#x27;IA pendant la construction, puis un nombre de générations par mois selon la formule, pour garder les coûts sous contrôle.</li><li><strong>Les exemples de vidéos :</strong> copier automatiquement des vidéos d&#x27;Instagram ou de TikTok est contraire à leurs règles. Une bibliothèque de formats décrits avec des mots, choisis par vous, est plus sûre, et plus humaine.</li></ol>
+<p><strong>Fin de l&#x27;étape.</strong> Un SaaS fonctionnel, personnalisé pour chaque client, avec son design, prêt à être vendu.</p></div>
+<h2 id="tape-3-le-plan-marketing">Étape 3 : le plan marketing</h2>
+<p>Une fois le produit prêt, nous créons notre plan marketing : comment faire connaître le projet et comment vendre notre idée.</p>
+<h3>1. Le motion design</h3>
+<p>Des vidéos en motion design, de type no face, pour attirer l&#x27;attention du client.</p>
+<h3>2. La mise en avant du projet</h3>
+<p>Ce que nous voulons dire sur notre projet : notre message, et la façon de vendre notre idée.</p>
+<h3>3. La boîte mail et le reste</h3>
+<ol><li>Les idées de mails à envoyer.</li><li>Le choix du logiciel mail de prospection.</li><li>Tout ce qu&#x27;il faut préparer pour l&#x27;étape 4.</li></ol>
+<h3>Le plan marketing pas à pas</h3>
+<p><strong>1. Poser le plan.</strong> À qui on parle (les PME et indépendants romands), ce qu&#x27;on leur dit, sur quels canaux (réseaux sociaux, mails, appels), et avec quels supports (vidéos, page d&#x27;accueil, mails).</p>
+<p><strong>2. Les vidéos motion design no face.</strong> Une série de vidéos courtes et verticales pour Instagram et TikTok :</p>
+<ol><li>Le problème : la PME qui ne sait pas quoi publier, qui n&#x27;a pas le temps.</li><li>La solution : le SaaS qui donne le plan d&#x27;action.</li><li>Les trois formules, une vidéo chacune.</li><li>Une version plus longue pour la page d&#x27;accueil.</li></ol>
+<p><strong>3. La mise en avant du projet.</strong></p>
+<ol><li>Notre message clé, en une phrase.</li><li>La page d&#x27;accueil, mise à jour avec le design de l&#x27;étape 2.</li><li>Nos propres comptes Instagram et TikTok, alimentés régulièrement.</li><li>Une présentation courte du projet, à montrer aux PME pendant la prospection.</li></ol>
+<p><strong>4. La boîte mail.</strong></p>
+<ol><li>Une adresse professionnelle sur notre nom de domaine.</li><li>Nos modèles de mails : le premier contact, la relance, la présentation des formules.</li><li>Le choix du logiciel mail de prospection, selon le volume, la personnalisation des mails, la désinscription et les statistiques (ouvertures, réponses).</li></ol>
+<div class="claude plan-claude"><p><strong>Idées de Claude</strong></p>
+<ol><li><strong>Notre outil comme preuve :</strong> faire nos propres vidéos avec notre SaaS. Chaque vidéo qui marche montre que l&#x27;outil marche.</li><li><strong>L&#x27;humain dans le no face :</strong> terminer chaque vidéo motion design par vos deux visages, quelques secondes. On garde l&#x27;efficacité du no face, et on montre qu&#x27;il y a des humains derrière.</li><li><strong>Une piste de message clé :</strong> « Vos réseaux, enfin simples. Chaque semaine, vous savez quoi filmer, quoi dire et quand publier. » À prendre, adapter ou laisser.</li></ol>
+<p><strong>Fin de l&#x27;étape.</strong> Un plan marketing prêt, nos vidéos de présentation, notre message et nos mails, avant de partir en prospection.</p></div>
+<h2 id="tape-4-la-prospection-et-la-r-colte-de-data">Étape 4 : la prospection et la récolte de data</h2>
+<p>Avec le logiciel en main, nous allons voir des clients potentiels, nous leur proposons notre solution, et nous récoltons la data de leur expérience, négative comme positive.</p>
+<h3>1. La récolte de data</h3>
+<p>Chaque client qui essaie le logiciel nous apprend quelque chose. Nous gardons tous les retours, les bons comme les mauvais, pour améliorer le SaaS.</p>
+<h3>2. Les mails</h3>
+<p>Objectif : 5&#x27;000 mails par jour. D&#x27;où l&#x27;importance de trouver le bon logiciel de mail, préparé à l&#x27;étape 3.</p>
+<h3>3. Les appels</h3>
+<p>Pour les plus grosses entreprises, nous les appelons directement.</p>
+<h3>4. Les réseaux sociaux</h3>
+<p>Nous mettons le projet en avant sur nos réseaux sociaux.</p>
+<h3>La prospection pas à pas</h3>
+<p><strong>1. La récolte de data.</strong></p>
+<ol><li>Chaque PME qui accepte essaie le logiciel sur son propre métier.</li><li>Nous notons tous ses retours, négatifs comme positifs : ce qui lui a servi, ce qui lui manque, ce qui la bloque.</li><li>Nous rangeons ces retours dans un tableau, par métier et par formule.</li><li>Chaque semaine, nous décidons des améliorations à faire dans le SaaS, puis nous recommençons.</li></ol>
+<p><strong>2. Les mails, 5&#x27;000 par jour.</strong></p>
+<ol><li>Nous constituons notre liste d&#x27;entreprises à partir de sources publiques : registre du commerce, annuaires, réseaux sociaux.</li><li>Le logiciel choisi à l&#x27;étape 3 envoie la séquence : un premier mail, puis une ou deux relances.</li><li>Nous suivons les ouvertures et les réponses, et nous ajustons nos modèles de mails selon ce qui marche.</li><li>Chaque réponse intéressée devient un rendez vous ou un essai du logiciel.</li></ol>
+<p><strong>3. Les appels, pour les plus grosses entreprises.</strong></p>
+<ol><li>Un court texte d&#x27;appel : qui nous sommes, ce que fait le SaaS, une proposition de démonstration.</li><li>La démonstration, en direct ou en visio, sur le métier de l&#x27;entreprise.</li><li>Un suivi personnalisé après l&#x27;appel.</li></ol>
+<p><strong>4. Les réseaux sociaux.</strong></p>
+<ol><li>Nous publions régulièrement les vidéos de l&#x27;étape 3 sur nos comptes.</li><li>Nous montrons l&#x27;avancée du projet et les retours de nos premiers clients, avec leur accord.</li><li>Nous répondons à chaque commentaire et à chaque message.</li></ol>
+<div class="claude plan-claude"><p><strong>Idées de Claude</strong></p>
+<ol><li><strong>La loi sur les mails :</strong> en Suisse, l&#x27;envoi de publicité en masse par mail est encadré par la loi contre la concurrence déloyale. Un point à vérifier avec le logiciel choisi : consentement, désinscription, mentions obligatoires.</li><li><strong>Monter en volume progressivement :</strong> commencer par quelques centaines de mails par jour et augmenter peu à peu protège l&#x27;adresse d&#x27;envoi contre le classement en spam. Un domaine d&#x27;envoi séparé du domaine principal protège aussi votre site.</li><li><strong>Un tableau de suivi unique :</strong> chaque entreprise avec son statut (contactée, intéressée, en essai, cliente, pas intéressée) et ses retours, pour ne perdre personne.</li></ol>
+<p><strong>Fin de l&#x27;étape.</strong> Des premiers clients, et une vraie base de retours pour faire évoluer le SaaS.</p></div>
+<h2 id="l-humain-au-centre">L&#x27;humain au centre</h2>
+<p>C&#x27;est notre point essentiel. On veut vraiment que ça se ressente qu&#x27;il y a des humains derrière le SaaS, et que ce ne soit pas de l&#x27;IA, même si l&#x27;IA travaille.</p>
+<p><strong>Ce que ça veut dire pour nous, à chaque étape :</strong></p>
+<ol><li><strong>Prendre du recul</strong>, avant de construire et pendant.</li><li><strong>Garder un œil vraiment humain</strong> sur tout ce que l&#x27;outil produit.</li><li><strong>Se mettre à la place du client</strong> : l&#x27;IA doit le faire dans chaque script, et nous aussi dans chaque décision.</li></ol>
+<h3>Concrètement, dans le SaaS et autour</h3>
+<p><strong>Dans le produit</strong></p>
+<ol><li>L&#x27;IA écrit pour être dite à voix haute par une vraie personne : des phrases simples, naturelles, dans le ton de l&#x27;entreprise.</li><li>Nous relisons nous mêmes les fiches de chaque métier : c&#x27;est notre œil humain qui guide l&#x27;IA.</li><li>Chaque script explique pourquoi il marche pour les clients du client : l&#x27;IA se met à sa place.</li></ol>
+<p><strong>Dans la relation avec nos clients</strong></p>
+<ol><li>De vraies personnes répondent aux questions : nous deux.</li><li>Nous accompagnons chaque nouveau client pour bien démarrer.</li><li>Nous écoutons leurs retours et nous les montrons dans nos décisions.</li></ol>
+<p><strong>Dans notre communication</strong></p>
+<ol><li>Nos visages et nos prénoms, sur la page d&#x27;accueil et dans nos vidéos.</li><li>Une équipe d&#x27;ici, qui connaît les entreprises d&#x27;ici.</li></ol>
+<div class="claude plan-claude"><p><strong>Idées de Claude</strong></p>
+<ol><li><strong>La transparence sur l&#x27;IA :</strong> dire simplement que l&#x27;IA est un outil, et que la méthode, les fiches et l&#x27;accompagnement sont humains. Un client à qui on l&#x27;explique franchement voit l&#x27;humain encore mieux.</li><li><strong>Bannir les tics d&#x27;IA</strong> dans tout ce que l&#x27;outil écrit : tirets longs, avalanches d&#x27;emojis, formules toutes faites. Ce sont eux qui trahissent un texte de machine.</li></ol></div>
+<h2 id="ce-qu-il-nous-reste-d-finir">Ce qu&#x27;il nous reste à définir</h2>
+<p>Les points que nous avons nous mêmes laissés ouverts, à trancher quand nous le déciderons :</p>
+<ul><li>à faire : Le budget, selon les abonnements à mettre en place.</li><li>à faire : Les options du pack complet : LinkedIn, générateur de vidéos motion design no face, poste auto.</li><li>à faire : Le logiciel mail de prospection.</li><li>à faire : Les concurrents, en Suisse romande et ailleurs, que nous n&#x27;avons pas encore regardés.</li><li>à faire : Le nom du SaaS.</li></ul>
+<h2 id="annexe-co-ts-et-temps-estim-s">Annexe : coûts et temps estimés</h2>
+<p><em>Estimations de Claude, à ajuster. Le détail complet est dans le tableau des coûts : https://claude.ai/artifact/AZuEjNLQdgKY4PerApV6dw</em></p>
+<p><strong>Coûts</strong></p>
+<div class="card plan-table"><table>
+<thead><tr><th>Poste</th><th>Estimation</th></tr></thead>
+<tbody>
+<tr><td>Abonnements pendant le développement</td><td>environ 68 CHF par mois (version confortable : 244 CHF)</td></tr>
+<tr><td>Coûts uniques au lancement</td><td>de 19 à 1&#x27;981 CHF, selon la forme juridique</td></tr>
+<tr><td>Une fois en ligne, frais fixes</td><td>environ 192 CHF par mois</td></tr>
+<tr><td>Par client (paiement et IA)</td><td>environ 4.50 CHF par mois</td></tr>
+<tr><td>Prospection à 5&#x27;000 mails par jour</td><td>environ 1&#x27;050 CHF par mois</td></tr>
+<tr><td>Prospection en douceur, 500 mails par jour (idée de Claude)</td><td>environ 170 CHF par mois</td></tr>
+<tr><td>Rentabilité</td><td>dès 3 clients sans prospection, dès 16 avec</td></tr>
+<tr><td>TVA obligatoire</td><td>à partir d&#x27;environ 97 clients</td></tr>
+</tbody></table></div>
+<p><strong>Temps</strong></p>
+<div class="card plan-table"><table>
+<thead><tr><th>Étape</th><th>Estimation</th></tr></thead>
+<tbody>
+<tr><td>Étape 1 : la maquette</td><td>15 h</td></tr>
+<tr><td>Étape 2 : la construction du SaaS</td><td>200 h</td></tr>
+<tr><td>Étape 3 : le plan marketing</td><td>50 h</td></tr>
+<tr><td>Étape 4 : la mise en route de la prospection</td><td>40 h</td></tr>
+<tr><td>Ce qu&#x27;il nous reste à définir</td><td>8 h</td></tr>
+<tr><td>Total</td><td>environ 313 h à deux</td></tr>
+</tbody></table></div>
+    </article>
+  </div></section>
+</div>
 
 <div id="view-bp" class="view">
   <section class="band"><div class="wrap">
@@ -498,14 +738,14 @@ document.addEventListener('submit',e=>{
 });
 
 /* onglets */
-const TABS=['bp','idees','temps'];
+const TABS=['plan','bp','idees','temps'];
 function showTab(t,push){
   if(!TABS.includes(t))t='bp';
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));
   TABS.forEach(x=>{$('view-'+x).hidden=x!==t});
   if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
 }
-function fromHash(){const h=location.hash.slice(1);if(h==='idees'||h==='temps')showTab(h);else{showTab('bp');if(/^s[0-4]$/.test(h)){const el=$(h);if(el)el.scrollIntoView()}}}
+function fromHash(){const h=location.hash.slice(1);if(h==='plan'||h==='idees'||h==='temps')showTab(h);else{showTab('bp');if(/^s[0-4]$/.test(h)){const el=$(h);if(el)el.scrollIntoView()}}}}}
 window.addEventListener('hashchange',fromHash);
 
 /* noms */
@@ -675,6 +915,7 @@ async function init(){
     if(key==='running'||key==='sessions'||key==='notes')resolveNames();
   },err=>{clearTimeout(timer);loaded=true;if(err&&err.code==='revoked')lockRO();else{setStatus('err');render()}}));
 }
+$('printPlan').addEventListener('click',()=>window.print());
 fromHash();render();init();
 }
 </script>
