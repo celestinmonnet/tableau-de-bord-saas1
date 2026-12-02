@@ -758,7 +758,7 @@ function fromHash(){
   const target=h?document.getElementById(h):null;
   if(target&&target.closest('#view-plan')){showTab('plan');setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),0);return}
   showTab('bp');
-}}}
+}
 window.addEventListener('hashchange',fromHash);
 
 /* noms */
