@@ -1,0 +1,10 @@
+{
+  "name": "tableau-de-bord-saas1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tableau de bord SAAS 1 — Netlify + Blobs",
+  "dependencies": {
+    "@netlify/blobs": "^9.1.0",
+    "@netlify/functions": "^3.0.0"
+  }
+}

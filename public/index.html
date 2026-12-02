@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord SAAS 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: le carnet de bord de deux fondateurs, net et chaleureux.
+   IDEA: un tableau de bord d'atelier : en haut les chiffres, puis le BP, nos idées, notre temps.
+   PICTURE: les anneaux des 4 étapes, et un timer par étape qu'on lance d'un clic.
+   COLOUR and TYPE: pierre, encre, panneaux blancs, brique pour ce qui avance ; Schibsted Grotesk.
+   LAYOUT: chiffres clés en tête, onglets collants, chaque vue en bandes. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#efebe5);--mute:light-dark(#625d56,#aaa39b);--line:light-dark(#d6d1c9,#3a3530);--soft:light-dark(#f4f2ee,#2a2622);--brick:light-dark(#c8371e,#ee6b50);--ok:light-dark(#1f6b45,#74cf9a);--warn:light-dark(#9a5b00,#f2b155)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 8px}
+.lead{color:var(--mute);max-width:66ch;font-size:17px}
+.hint{font-size:14px;color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--panel);white-space:nowrap}
+.status::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.status[data-s=ok]::before{background:var(--ok)}.status[data-s=saving]::before,.status[data-s=err]::before,.status[data-s=full]::before{background:var(--brick)}
+/* chiffres clés */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi small{font-size:13px;font-weight:700;color:var(--mute)}
+.kpi .big{font-size:30px;line-height:1.1;font-weight:800}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.on{border:2px solid var(--brick)}
+.kpi .tbtn span{color:inherit;font-size:inherit}
+.kpi.on .big{color:var(--brick)}
+.kpi .lnk{margin-top:auto;padding-top:6px;font-size:14px;color:var(--ink);font-weight:500}
+.kpi .cost{font-size:14px;color:var(--ink)}
+.warnline{font-size:13px;color:var(--warn);font-weight:500}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s ease}
+.bar i.over{background:var(--brick)}
+.bar.thin{height:6px}
+/* onglets */
+.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{font:inherit;font-size:16px;font-weight:500;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:14px 16px;min-height:52px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brick)}
+.tab .pill{font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
+.tab .live{width:8px;height:8px;border-radius:50%;background:var(--brick);animation:pulse 1.4s ease infinite}
+@keyframes pulse{50%{opacity:.35}}
+[hidden]{display:none!important}
+/* BP */
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.route::before{content:'';position:absolute;left:8%;right:8%;top:62px;height:2px;background:var(--line);z-index:0}
+.stop{position:relative;z-index:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 16px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;transition:transform .2s ease,border-color .2s ease}
+.stop:hover{transform:translateY(-2px);border-color:var(--ink)}
+.stop.full{border-color:var(--ok)}
+.stop.run{border:2px solid var(--brick)}
+.ring{width:88px;height:88px}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:var(--soft)}.ring .fg{stroke:var(--brick);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.stop.full .ring .fg{stroke:var(--ok)}
+.ring text{font:700 22px 'Schibsted Grotesk',sans-serif;fill:var(--ink)}
+.stop b{font-size:16px;line-height:1.2}
+.stop small{color:var(--mute);font-size:13px}
+.total{display:flex;align-items:center;gap:14px;margin-top:18px;font-size:15px;color:var(--mute)}
+.total .bar{flex:1;margin:0}
+.human{background:var(--ink);color:var(--bg)}
+.human .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px 40px;align-items:center}
+.human h2{color:var(--bg);margin:0}
+.human ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.human li{border-top:2px solid var(--brick);padding-top:10px;font-weight:500}
+.offers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.offer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.offer.pack{border:2px solid var(--brick)}
+.offer.box{background:none;border:2px dashed var(--line)}
+.offer .price{font-size:26px;font-weight:800;line-height:1.1;margin:4px 0}
+.offer.box .price{font-size:18px}
+.offer .net{color:var(--mute);font-size:14px;margin-bottom:6px}
+.toggle{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px}
+.toggle input{width:20px;height:20px;accent-color:var(--ink)}
+.step{border-top:1px solid var(--line)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:start;margin-bottom:18px}
+.num{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:24px;grid-row:span 4}
+.step.full .num{background:var(--ok)}
+.goal{color:var(--mute);font-size:17px;max-width:65ch}
+.sprog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);max-width:420px}
+.sprog .bar{flex:1;margin:0}
+.tbox{max-width:560px;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;font-size:14px;color:var(--mute)}
+.tline b{color:var(--ink)}
+.who{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--brick);margin-top:6px;margin-right:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--brick);display:inline-block;animation:pulse 1.4s ease infinite}
+.tbtn{font:inherit;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tbtn svg{width:14px;height:14px}
+.tbtn.on{background:var(--brick);border-color:var(--brick);color:#fff}
+.tbtn:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px}
+.group{font-size:13px;font-weight:700;color:var(--brick);margin:14px 0 2px}
+.group:first-child{margin-top:0}
+ul.list{list-style:none;margin:0;padding:0}
+.task,.idea{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.group+ul .task:first-child,.card h3+ul>li:first-child{border-top:0}
+.idea{grid-template-columns:minmax(0,1fr) auto}
+.chk{width:26px;height:26px;margin-top:1px;border:2px solid var(--ink);border-radius:6px;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.chk svg{width:16px;height:16px;opacity:0}
+.task.done .chk{background:var(--ink)}.task.done .chk svg{opacity:1;stroke:var(--panel)}
+.task.done .tx{color:var(--mute);text-decoration:line-through}
+.tx{cursor:text;border-radius:4px;padding:2px 4px;margin:-2px -4px;outline:none}
+.tx:hover{background:var(--soft)}
+.tx[contenteditable=true]{background:var(--soft);box-shadow:0 0 0 2px var(--brick)}
+.tools{display:flex;gap:2px}
+.ic{width:36px;height:36px;border:0;background:none;color:var(--mute);border-radius:8px;cursor:pointer;display:grid;place-items:center;padding:0}
+.ic:hover{background:var(--soft);color:var(--ink)}
+.ic svg{width:18px;height:18px}
+.ic.on{color:var(--brick)}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,10em) auto;gap:8px;margin-top:12px}
+form.addidea,form.addnote,form.addsec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+form.quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,14em) auto;gap:8px;align-items:start}
+form.addtime{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+form.addtime select{width:auto;max-width:100%}
+form.addtime input{width:7em}
+input.f,textarea.f,select.f{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;width:100%}
+textarea.f{resize:vertical}
+.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn.small{min-height:36px;padding:4px 12px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,.tx:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.side h3{display:flex;justify-content:space-between;align-items:baseline}
+.side h3 small{font-weight:400;color:var(--mute);font-size:13px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+details.claude{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+details.claude summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center}
+.cl{padding:10px 0;border-top:1px solid var(--line)}
+.cl:first-of-type{border-top:0}
+.cl .act{display:flex;gap:8px;margin-top:6px}
+.fin{margin-top:16px;padding:12px 14px;border-left:3px solid var(--brick);background:var(--panel);border-radius:0 10px 10px 0}
+.fin b{color:var(--brick)}
+/* idées */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-items:start;margin-top:18px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sec.newsec{background:none;border:2px dashed var(--line)}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.sechead h3{margin:0;font-size:17px}
+.sechead small{color:var(--mute);font-size:13px}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px 6px;margin-top:8px;border-left:3px solid transparent}
+.note.pin{border-left-color:var(--brick)}
+.nmeta{font-size:12px;color:var(--mute);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tag{font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:0 8px;color:var(--ok)}
+.nact{display:flex;align-items:center;gap:2px;margin-top:2px}
+.nact select{font:inherit;font-size:13px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:8px;padding:4px 6px;min-height:32px;max-width:150px}
+/* temps */
+.trows{display:grid;gap:10px;margin-top:16px}
+.trow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,0.8fr)) minmax(0,1.6fr);gap:8px 16px;align-items:center}
+.trow.run{border:2px solid var(--brick)}
+.trow.tot{background:none;border-style:dashed}
+.trow small{display:block;font-size:12px;color:var(--mute)}
+.trow .tname b{font-size:16px}
+.trow .tact{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.trow .bar{grid-column:1/-1;margin:0}
+.hist{list-style:none;margin:10px 0 0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.hist li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,8em) minmax(0,6em) auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);font-size:15px}
+.hist li:first-child{border-top:0}
+.hist .m{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:10px;display:none;align-items:center;gap:14px;z-index:20;font-size:15px;max-width:calc(100vw - 32px)}
+.toast.on{display:flex}.toast button{background:none;border:1px solid var(--bg);color:var(--bg);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;min-height:36px}
+body.hide-done .task.done{display:none}
+body.ro form,body.ro .tools,body.ro .cl .act,body.ro .cl button,body.ro .nact{display:none}
+body.ro .tx{cursor:default}body.ro .tx:hover{background:none}
+footer{color:var(--mute);font-size:14px}
+.localbar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;color:var(--ink)}
+.lbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media(max-width:960px){.offers{grid-template-columns:repeat(2,minmax(0,1fr))}.trow{grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr))}.trow .tact{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center}}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.human .wrap{grid-template-columns:1fr}}
+@media(max-width:700px){.kpi.timer{grid-column:span 2}.kpi .big{font-size:26px}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.route::before{display:none}.offers{grid-template-columns:1fr}.human ol{grid-template-columns:1fr}form.add,form.quick{grid-template-columns:1fr}.trow{grid-template-columns:repeat(3,minmax(0,1fr))}.trow .tname{grid-column:1/-1}.hist li{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.hist li .m{grid-column:1}}
+
+.gate{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);display:grid;place-items:center;padding:24px}
+.gate[hidden]{display:none!important}
+.gatebox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.gatebox h2{margin:0 0 8px}
+.gateerr{color:var(--brick);font-size:14px;margin-top:8px;min-height:1.2em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" hidden>
+  <form class="gatebox" id="gateForm">
+    <h2>Accès au tableau de bord</h2>
+    <p class="hint">Entrez le code partagé. Ensuite tout ce que vous cochez, notez ou chronométrez est enregistré en ligne pour vous deux.</p>
+    <input class="f" id="gateCode" name="code" type="password" autocomplete="current-password" placeholder="Code d'accès" aria-label="Code d'accès" required style="margin-top:12px">
+    <button class="btn" type="submit" style="width:100%;margin-top:12px">Entrer</button>
+    <p class="gateerr" id="gateErr" role="alert"></p>
+  </form>
+</div>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Notre tableau de bord</h1>
+      <p class="lead">SAAS 1 : le BP à suivre, nos idées et notre temps, au même endroit. Tout est enregistré et partagé entre nous deux.</p>
+    </div>
+    <span class="status" id="status" data-s="loading" role="status">Connexion</span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button class="tab" role="tab" type="button" data-tab="bp" aria-selected="true">Le BP</button>
+  <button class="tab" role="tab" type="button" data-tab="idees" aria-selected="false">Nos idées <span class="pill" id="pillIdees">0</span></button>
+  <button class="tab" role="tab" type="button" data-tab="temps" aria-selected="false">Le temps <i class="live" id="liveDot" hidden></i></button>
+</div></nav>
+
+<div id="view-bp" class="view">
+  <section class="band"><div class="wrap">
+    <h2>Les 4 étapes</h2>
+    <p class="hint">Cochez ce qui est fait, cliquez sur un texte pour le modifier, lancez un timer sur l'étape où vous travaillez.</p>
+    <nav class="route" id="route" aria-label="Les 4 étapes" style="margin-top:18px"></nav>
+    <div class="total"><span id="totalTxt">0 sur 0 tâches faites</span><div class="bar"><i id="totalBar"></i></div></div>
+  </div></section>
+  <section class="band human"><div class="wrap">
+    <h2>L'humain au centre</h2>
+    <ol><li>Prendre du recul</li><li>Garder un œil vraiment humain</li><li>Se mettre à la place du client</li></ol>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <h2>Nos offres</h2>
+    <p class="hint">Le schéma de notre tableau. Cliquez sur un texte pour le modifier.</p>
+    <div class="offers" id="offers"></div>
+    <label class="toggle" style="margin-top:18px"><input type="checkbox" id="hideDone"> Masquer les tâches faites</label>
+  </div></section>
+  <main id="steps"></main>
+</div>
+
+<div id="view-idees" class="view" hidden>
+  <section class="band"><div class="wrap">
+    <h2>Nos idées</h2>
+    <p class="hint">Tout ce qui vous passe par la tête. Rangez par section, épinglez ce qui compte, envoyez une idée dans une étape du BP quand elle devient une tâche.</p>
+    <form class="quick" id="quick" style="margin-top:14px">
+      <textarea class="f" name="text" rows="2" placeholder="Une idée, en vrac" aria-label="Nouvelle idée" maxlength="1000"></textarea>
+      <select class="f" name="section" aria-label="Section de l'idée" id="quickSec"></select>
+      <button class="btn" type="submit">Noter</button>
+    </form>
+    <div class="board" id="board"></div>
+  </div></section>
+</div>
+
+<div id="view-temps" class="view" hidden>
+  <section class="band"><div class="wrap">
+    <h2>Le temps</h2>
+    <p class="hint">Les heures estimées sont des estimations de Claude pour vous deux, à ajuster : cliquez sur un nombre pour le changer. Chacun a son timer : il continue de compter même page fermée, jusqu'à ce que vous l'arrêtiez.</p>
+    <div class="trows" id="trows"></div>
+    <form class="addtime" id="addtime">
+      <span class="hint">Oublié le timer ? Ajoutez du temps à la main :</span>
+      <select class="f" name="step" aria-label="Étape" id="addtimeStep"></select>
+      <input class="f" name="min" type="number" min="1" max="1440" step="1" placeholder="Minutes" aria-label="Minutes">
+      <button class="btn ghost" type="submit">Ajouter</button>
+    </form>
+    <h3 style="margin-top:28px">Historique</h3>
+    <ul class="hist" id="hist"></ul>
+  </div></section>
+</div>
+
+<footer class="band"><div class="wrap">
+  <div class="localbar" id="localbar" hidden>
+    <p id="saveHint"><b>Sauvegarde en ligne :</b> vos changements sont enregistrés sur Netlify et partagés entre vous deux. Vous pouvez aussi exporter une copie de secours.</p>
+    <div class="lbtns"><button class="btn ghost" type="button" id="exportBtn">Exporter mes données</button><button class="btn ghost" type="button" id="importBtn">Importer un fichier</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  </div>
+  <p>Les idées et les estimations de Claude sont facultatives : gardez ce qui vous parle, changez le reste.</p></div></footer>
+
+<div class="toast" id="toast" role="status"><span id="toastTxt"></span><button type="button" id="undo">Annuler</button></div>
+
+<script type="application/json" id="seed">{"steps": {"s0": {"n": "", "title": "Ce qu'il nous reste à définir", "goal": "Les décisions à prendre ensemble, à notre rythme.", "end": "", "est": 8}, "s1": {"n": "1", "title": "La maquette", "goal": "Un espace neutre, vu par nous, les développeurs, avec nos offres en page d'accueil.", "end": "une base propre et en ligne, sur laquelle on construit le SaaS morceau par morceau.", "est": 15}, "s2": {"n": "2", "title": "Le SaaS", "goal": "La base, la structure, les connecteurs, le test continu, puis le design.", "end": "un SaaS qui marche de bout en bout, testé dans la maquette, avec notre design.", "est": 200}, "s3": {"n": "3", "title": "Le plan marketing", "goal": "Motion design, mise en avant du projet et boîte mail.", "end": "nos vidéos, nos comptes et nos mails sont prêts pour la prospection.", "est": 50}, "s4": {"n": "4", "title": "La prospection", "goal": "Récolte de data, 5'000 mails par jour, appels et réseaux sociaux.", "end": "les premiers clients arrivent et leurs retours guident la suite.", "est": 40}}, "items": {"s0t01": {"step": "s0", "kind": "task", "group": "", "order": 1, "text": "Le budget", "done": false, "dismissed": false, "createdAt": 1}, "s0t02": {"step": "s0", "kind": "task", "group": "", "order": 2, "text": "Les options du pack complet", "done": false, "dismissed": false, "createdAt": 1}, "s0t03": {"step": "s0", "kind": "task", "group": "", "order": 3, "text": "Le logiciel mail", "done": false, "dismissed": false, "createdAt": 1}, "s0t04": {"step": "s0", "kind": "task", "group": "", "order": 4, "text": "Regarder les concurrents", "done": false, "dismissed": false, "createdAt": 1}, "s0t05": {"step": "s0", "kind": "task", "group": "", "order": 5, "text": "Le nom du SaaS", "done": false, "dismissed": false, "createdAt": 1}, "s1t01": {"step": "s1", "kind": "task", "group": "", "order": 1, "text": "Créer le projet avec Cursor, GitHub et Vercel", "done": false, "dismissed": false, "createdAt": 1}, "s1t02": {"step": "s1", "kind": "task", "group": "", "order": 2, "text": "Mettre nos 3 formules en page d'accueil, comme sur le schéma", "done": false, "dismissed": false, "createdAt": 1}, "s1t03": {"step": "s1", "kind": "task", "group": "", "order": 3, "text": "Créer les pages vides du futur SaaS : espace client, générateur, idées, organigramme", "done": false, "dismissed": false, "createdAt": 1}, "s1t04": {"step": "s1", "kind": "task", "group": "", "order": 4, "text": "Garder un style neutre, sans travailler le design", "done": false, "dismissed": false, "createdAt": 1}, "s1t05": {"step": "s1", "kind": "task", "group": "", "order": 5, "text": "Vérifier sur téléphone et sur ordinateur", "done": false, "dismissed": false, "createdAt": 1}, "s1c01": {"step": "s1", "kind": "task", "group": "Idées adoptées", "order": 50, "text": "Mettre toutes les offres dans un seul fichier : on change un prix à un seul endroit.", "done": false, "dismissed": false, "createdAt": 1}, "s1c02": {"step": "s1", "kind": "task", "group": "Idées adoptées", "order": 51, "text": "Une page « atelier » réservée à nous deux pour noter les tests et les bugs.", "done": false, "dismissed": false, "createdAt": 1}, "s2t01": {"step": "s2", "kind": "task", "group": "Base et IA", "order": 1, "text": "Brancher le modèle d'IA côté serveur", "done": false, "dismissed": false, "createdAt": 1}, "s2t02": {"step": "s2", "kind": "task", "group": "Base et IA", "order": 2, "text": "Écrire les consignes de ton : humain, romand, sans jargon", "done": false, "dismissed": false, "createdAt": 1}, "s2t03": {"step": "s2", "kind": "task", "group": "Base et IA", "order": 3, "text": "Former l'IA métier par métier avec les fiches", "done": false, "dismissed": false, "createdAt": 1}, "s2t04": {"step": "s2", "kind": "task", "group": "Base et IA", "order": 4, "text": "Tester chaque métier", "done": false, "dismissed": false, "createdAt": 1}, "s2t05": {"step": "s2", "kind": "task", "group": "Structure", "order": 5, "text": "Comptes clients", "done": false, "dismissed": false, "createdAt": 1}, "s2t06": {"step": "s2", "kind": "task", "group": "Structure", "order": 6, "text": "Profil client : domaine, ville, réseau, emploi du temps", "done": false, "dismissed": false, "createdAt": 1}, "s2t07": {"step": "s2", "kind": "task", "group": "Structure", "order": 7, "text": "Abonnements formules 1, 2 et 3", "done": false, "dismissed": false, "createdAt": 1}, "s2t08": {"step": "s2", "kind": "task", "group": "Connecteurs", "order": 8, "text": "Relier GitHub, Vercel et Supabase", "done": false, "dismissed": false, "createdAt": 1}, "s2t09": {"step": "s2", "kind": "task", "group": "Connecteurs", "order": 9, "text": "API de l'IA, paiement et mails automatiques", "done": false, "dismissed": false, "createdAt": 1}, "s2t10": {"step": "s2", "kind": "task", "group": "Personnalisation", "order": 10, "text": "Scripts selon le profil du client", "done": false, "dismissed": false, "createdAt": 1}, "s2t11": {"step": "s2", "kind": "task", "group": "Personnalisation", "order": 11, "text": "Bibliothèque d'exemples de vidéos par métier", "done": false, "dismissed": false, "createdAt": 1}, "s2t12": {"step": "s2", "kind": "task", "group": "Personnalisation", "order": 12, "text": "Organigramme selon l'emploi du temps (formules 2 et 3)", "done": false, "dismissed": false, "createdAt": 1}, "s2t13": {"step": "s2", "kind": "task", "group": "Test continu", "order": 13, "text": "Tester chaque partie dans la maquette", "done": false, "dismissed": false, "createdAt": 1}, "s2t14": {"step": "s2", "kind": "task", "group": "Test continu", "order": 14, "text": "Tenir une liste de bugs", "done": false, "dismissed": false, "createdAt": 1}, "s2t15": {"step": "s2", "kind": "task", "group": "Design", "order": 15, "text": "Identité visuelle", "done": false, "dismissed": false, "createdAt": 1}, "s2t16": {"step": "s2", "kind": "task", "group": "Design", "order": 16, "text": "Écrans, en pensant téléphone d'abord", "done": false, "dismissed": false, "createdAt": 1}, "s2c01": {"step": "s2", "kind": "task", "group": "Idées adoptées", "order": 50, "text": "Utiliser les fiches métier déjà faites comme base pour l'IA.", "done": false, "dismissed": false, "createdAt": 1}, "s2c02": {"step": "s2", "kind": "task", "group": "Idées adoptées", "order": 51, "text": "Sécurité Supabase (RLS) : chaque client ne voit que ses propres données.", "done": false, "dismissed": false, "createdAt": 1}, "s2c03": {"step": "s2", "kind": "task", "group": "Idées adoptées", "order": 52, "text": "Un mode test sans IA pour ne rien payer pendant le développement, puis des quotas par formule.", "done": false, "dismissed": false, "createdAt": 1}, "s3t01": {"step": "s3", "kind": "task", "group": "Mise en avant", "order": 1, "text": "Poser le plan : à qui on parle, quoi dire, sur quels canaux", "done": false, "dismissed": false, "createdAt": 1}, "s3t02": {"step": "s3", "kind": "task", "group": "Mise en avant", "order": 2, "text": "Trouver notre message clé", "done": false, "dismissed": false, "createdAt": 1}, "s3t03": {"step": "s3", "kind": "task", "group": "Mise en avant", "order": 3, "text": "Créer nos comptes Instagram et TikTok", "done": false, "dismissed": false, "createdAt": 1}, "s3t04": {"step": "s3", "kind": "task", "group": "Mise en avant", "order": 4, "text": "Présentation du projet pour les PME", "done": false, "dismissed": false, "createdAt": 1}, "s3t05": {"step": "s3", "kind": "task", "group": "Motion design", "order": 5, "text": "Vidéos no face : le problème, la solution, une par formule", "done": false, "dismissed": false, "createdAt": 1}, "s3t06": {"step": "s3", "kind": "task", "group": "Motion design", "order": 6, "text": "Version longue pour la page d'accueil", "done": false, "dismissed": false, "createdAt": 1}, "s3t07": {"step": "s3", "kind": "task", "group": "Boîte mail", "order": 7, "text": "Adresse mail pro et modèles de mails", "done": false, "dismissed": false, "createdAt": 1}, "s3t08": {"step": "s3", "kind": "task", "group": "Boîte mail", "order": 8, "text": "Choisir le logiciel mail", "done": false, "dismissed": false, "createdAt": 1}, "s3c01": {"step": "s3", "kind": "claude", "group": "", "order": 50, "text": "Faire nos vidéos avec notre propre SaaS : c'est la meilleure démo.", "done": false, "dismissed": false, "createdAt": 1}, "s3c02": {"step": "s3", "kind": "claude", "group": "", "order": 51, "text": "Montrer nos visages à la fin des vidéos no face, pour qu'on sente les humains derrière.", "done": false, "dismissed": false, "createdAt": 1}, "s3c03": {"step": "s3", "kind": "claude", "group": "", "order": 52, "text": "Piste de message : « Vos réseaux, enfin simples ».", "done": false, "dismissed": false, "createdAt": 1}, "s4t01": {"step": "s4", "kind": "task", "group": "Récolte de data", "order": 1, "text": "Liste d'entreprises à partir de sources publiques", "done": false, "dismissed": false, "createdAt": 1}, "s4t02": {"step": "s4", "kind": "task", "group": "Mails", "order": 2, "text": "5'000 mails par jour, avec relances", "done": false, "dismissed": false, "createdAt": 1}, "s4t03": {"step": "s4", "kind": "task", "group": "Appels", "order": 3, "text": "Appeler les grosses entreprises avec une démo", "done": false, "dismissed": false, "createdAt": 1}, "s4t04": {"step": "s4", "kind": "task", "group": "Réseaux sociaux", "order": 4, "text": "Publier régulièrement sur nos réseaux", "done": false, "dismissed": false, "createdAt": 1}, "s4t05": {"step": "s4", "kind": "task", "group": "Retours", "order": 5, "text": "Récolter les retours, négatifs comme positifs", "done": false, "dismissed": false, "createdAt": 1}, "s4t06": {"step": "s4", "kind": "task", "group": "Retours", "order": 6, "text": "Décider des améliorations à partir des retours", "done": false, "dismissed": false, "createdAt": 1}, "s4c01": {"step": "s4", "kind": "claude", "group": "", "order": 50, "text": "Vérifier la loi LCD sur les mails de masse : il faut le consentement ou une relation client.", "done": false, "dismissed": false, "createdAt": 1}, "s4c02": {"step": "s4", "kind": "claude", "group": "", "order": 51, "text": "Monter en volume petit à petit, avec un domaine d'envoi séparé pour protéger notre adresse principale.", "done": false, "dismissed": false, "createdAt": 1}, "s4c03": {"step": "s4", "kind": "claude", "group": "", "order": 52, "text": "Un seul tableau de suivi pour les mails, les appels et les retours.", "done": false, "dismissed": false, "createdAt": 1}, "s2c04": {"step": "s2", "kind": "claude", "group": "", "order": 53, "text": "Ne jamais copier de vidéos Insta ou TikTok : on donne des idées et des exemples décrits.", "done": false, "dismissed": true, "createdAt": 1}}, "offers": {"o1": {"order": 1, "name": "Formule 1", "price": "49.99 CHF", "network": "Instagram ou TikTok", "content": "Générateur de scripts et idées de vidéos personnalisées."}, "o2": {"order": 2, "name": "Formule 2", "price": "89.99 CHF", "network": "Instagram ou TikTok", "content": "La formule 1, plus un organigramme personnalisé selon le planning du client."}, "o3": {"order": 3, "pack": true, "name": "Pack complet", "price": "169.99 CHF", "network": "Instagram et TikTok", "content": "Les formules 1 et 2 sur les deux réseaux, plus des options : LinkedIn, générateur vidéo no face en motion design."}, "o4": {"order": 4, "box": true, "name": "Boîte à idées", "price": "Pistes", "network": "À trier ensemble", "content": "Poste auto, script no face, générateur vidéo no face."}}, "running": {}, "sessions": {}, "ideaSections": {"sec1": {"title": "En vrac", "order": 1}, "sec2": {"title": "Produit et fonctionnalités", "order": 2}, "sec3": {"title": "Marketing et contenu", "order": 3}, "sec4": {"title": "Prospection et clients", "order": 4}, "sec5": {"title": "Design", "order": 5}}, "notes": {"n1": {"section": "sec2", "text": "Poste auto : publier automatiquement sur Insta et TikTok", "createdAt": 1, "pinned": false, "uid": "", "sentTo": ""}, "n2": {"section": "sec2", "text": "Script no face", "createdAt": 1, "pinned": false, "uid": "", "sentTo": ""}, "n3": {"section": "sec2", "text": "Générateur vidéo no face (motion design)", "createdAt": 1, "pinned": false, "uid": "", "sentTo": ""}, "n4": {"section": "sec2", "text": "LinkedIn en option dans le pack complet ?", "createdAt": 1, "pinned": false, "uid": "", "sentTo": ""}}, "meta": {"costs": {"l1": "Développement : environ 68 CHF par mois", "l2": "Prospection du BP : environ 1'050 CHF par mois", "l3": "Rentable dès 3 clients, 16 avec la prospection"}}}</script>
+<script>
+{
+const ORDER=['s1','s2','s3','s4','s0'];
+const COSTS_URL='https://claude.ai/artifact/AZuEjNLQdgKY4PerApV6dw';
+const IC={check:'<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>',trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.9 6.2.8-4.6 4.3 1.2 6.2L12 17.2 6.4 20.2l1.2-6.2L3 9.7l6.2-.8z"/></svg>',starOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.9 6.2.8-4.6 4.3 1.2 6.2L12 17.2 6.4 20.2l1.2-6.2L3 9.7l6.2-.8z"/></svg>'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const st=$('status');
+const LBL={loading:'Connexion',ok:'Enregistré et partagé',saving:'Enregistrement',err:'Enregistrement impossible, réessayez',slow:'Données injoignables pour le moment',ro:'Lecture seule',full:'Espace plein, supprimez des éléments',none:'Ouvrez cette page dans Claude pour l\'utiliser',local:'Enregistré sur cet ordinateur'};
+const setStatus=s=>{st.dataset.s=s;st.textContent=LBL[s]};
+let LOCAL=false,db=null,user=null,ro=false,editing=null,pending=false,loaded=false,inflight=0,me=null,meKey=null;
+const D={steps:{},items:{},offers:{},running:{},sessions:{},ideaSections:{},notes:{},meta:{}};
+const chain={},NAMES={};
+
+/* outils */
+const list=obj=>Object.entries(obj).map(([id,v])=>Object.assign({id},v));
+const sorted=obj=>list(obj).sort((a,b)=>(a.order||0)-(b.order||0)||(a.createdAt||0)-(b.createdAt||0));
+const itemsOf=(step,kind)=>sorted(D.items).filter(i=>i.step===step&&i.kind===kind);
+const pad=n=>String(n).padStart(2,'0');
+const clock=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const dur=ms=>{const m=Math.round(Math.max(0,ms)/60000);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+pad(r):'')};
+const hrs=n=>String(Math.round((Number(n)||0)*10)/10).replace('.',',')+' h';
+const est=s=>s==='all'?ORDER.reduce((a,x)=>a+(Number(D.steps[x]?.est)||0),0):(Number(D.steps[s]?.est)||0);
+function spent(s){let t=0;for(const x of Object.values(D.sessions))if(s==='all'||x.step===s)t+=Number(x.ms)||0;for(const r of Object.values(D.running))if(r.since&&(s==='all'||r.step===s))t+=Math.max(0,Date.now()-Number(r.since));return t}
+const stepTitle=s=>{const x=D.steps[s];if(!x)return 'Étape';return (x.n?'Étape '+x.n+' · ':'')+x.title};
+const name=uid=>!uid?'Tableau blanc':uid===me?'Moi':(NAMES[uid]||'Quelqu\'un');
+const day=ms=>ms>1e12?new Date(ms).toLocaleDateString('fr-CH',{day:'numeric',month:'short'}):'';
+const when=ms=>ms>1e12?new Date(ms).toLocaleString('fr-CH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const myRun=()=>meKey?D.running[meKey]:null;
+
+function ring(done,total){const r=36,c=2*Math.PI*r,p=total?done/total:0;return `<svg class="ring" viewBox="0 0 88 88" aria-hidden="true"><circle class="bg" cx="44" cy="44" r="${r}"/><circle class="fg" cx="44" cy="44" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 44 44)"/><text x="44" y="51" text-anchor="middle">${Math.round(p*100)}%</text></svg>`}
+function timerBtn(s){const r=myRun(),on=r&&r.step===s;return `<button class="tbtn${on?' on':''}" type="button" data-act="${on?'stop':'start'}" data-step="${esc(s)}"${ro||!db?' disabled':''}>${on?IC.stop:IC.play}<span>${on?'Arrêter':'Lancer le timer'}</span>${on?` <b class="mono" data-since="${Number(r.since)}">${clock(Date.now()-r.since)}</b>`:''}</button>`}
+function others(s){return Object.entries(D.running).filter(([k,r])=>k!==meKey&&r.since&&(s==='any'||r.step===s)).map(([k,r])=>`<span class="who"><i class="dot"></i>${esc(name(r.uid))} ${s==='any'?'sur '+esc(stepTitle(r.step)):'est dessus'} <b class="mono" data-since="${Number(r.since)}">${clock(Date.now()-r.since)}</b></span>`).join('')}
+
+/* rendu */
+let formFocus=false;
+const isField=el=>el&&el.matches&&el.matches('form input,form textarea,form select,select.send');
+document.addEventListener('focusin',e=>{if(isField(e.target))formFocus=true});
+document.addEventListener('focusout',e=>{if(isField(e.target)){formFocus=false;setTimeout(()=>{if(pending&&!formFocus&&!editing)render()},0)}});
+function render(){
+  if(editing||formFocus){pending=true;return}
+  pending=false;
+  renderBP();renderKpis();renderIdeas();renderTime();live();
+}
+function renderKpis(){
+  const tasks=list(D.items).filter(i=>i.kind==='task'),done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;
+  const r=myRun(),nNotes=Object.keys(D.notes).length,nSec=Object.keys(D.ideaSections).length,c=D.meta.costs||{};
+  const long=r&&Date.now()-r.since>8*3600000;
+  $('kpis').innerHTML=`
+  <div class="kpi"><small>Avancement du BP</small><b class="big">${pct}%</b><span>${done} sur ${tasks.length} tâches faites</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+  <div class="kpi"><small>Temps passé</small><b class="big mono" data-spent="all">${dur(spent('all'))}</b><span>sur environ ${hrs(est('all'))} estimées</span><div class="bar"><i data-tbar="all"></i></div></div>
+  <div class="kpi timer${r?' on':''}"><small>Mon timer</small>${r?`<b class="big mono" data-since="${Number(r.since)}">${clock(Date.now()-r.since)}</b><span>${esc(stepTitle(r.step))}</span>${long?'<span class="warnline">Lancé depuis plus de 8 h : oublié ?</span>':''}<div style="margin-top:6px"><button class="tbtn on" type="button" data-act="stop"${ro||!db?' disabled':''}>${IC.stop}<span>Arrêter</span></button></div>`:`<b class="big">À l'arrêt</b><span>À lancer depuis une étape du BP ou depuis Le temps.</span>`}${others('any')}</div>
+  <div class="kpi"><small>Nos idées</small><b class="big">${nNotes}</b><span>notées dans ${nSec} section${nSec>1?'s':''}</span><a class="lnk" href="#idees">Noter une idée</a></div>
+  <div class="kpi"><small>Coûts estimés</small>${['l1','l2','l3'].map(k=>`<span class="cost"><span class="tx" tabindex="0" data-edit="meta" data-field="${k}" data-id="costs">${esc(c[k]||'')}</span></span>`).join('')}<a class="lnk" href="${COSTS_URL}" target="_blank" rel="noopener">Ouvrir le tableau des coûts</a></div>`;
+  $('pillIdees').textContent=nNotes;
+  $('liveDot').hidden=!Object.values(D.running).some(x=>x.since);
+}
+function renderBP(){
+  let all=0,dn=0,route='';
+  const r=myRun();
+  const html=ORDER.map(sid=>{
+    const s=D.steps[sid];if(!s)return '';
+    const tasks=itemsOf(sid,'task'),ideas=itemsOf(sid,'idea'),cl=itemsOf(sid,'claude');
+    const done=tasks.filter(t=>t.done).length;all+=tasks.length;dn+=done;
+    const full=tasks.length&&done===tasks.length,running=Object.values(D.running).some(x=>x.since&&x.step===sid);
+    if(sid!=='s0')route+=`<a class="stop${full?' full':''}${running?' run':''}" href="#${sid}">${ring(done,tasks.length)}<b>${esc(s.title)}</b><small>Étape ${esc(s.n)} · ${done} sur ${tasks.length}</small><small class="mono"><span data-spent="${sid}">${dur(spent(sid))}</span> sur ${hrs(s.est)}</small></a>`;
+    const groups=[];tasks.forEach(t=>{const g=t.group||'';let G=groups.find(x=>x.g===g);if(!G){G={g,list:[]};groups.push(G)}G.list.push(t)});
+    const taskHtml=groups.length?groups.map(G=>`${G.g?`<div class="group">${esc(G.g)}</div>`:''}<ul class="list">${G.list.map(t=>`<li class="task${t.done?' done':''}"><button class="chk" type="button" data-act="toggle" data-id="${esc(t.id)}" aria-pressed="${t.done?'true':'false'}" aria-label="Cocher">${IC.check}</button><span class="tx" tabindex="0" data-edit="items" data-field="text" data-id="${esc(t.id)}">${esc(t.text)}</span><span class="tools"><button class="ic" type="button" data-act="del" data-coll="items" data-id="${esc(t.id)}" aria-label="Supprimer">${IC.trash}</button></span></li>`).join('')}</ul>`).join(''):'<p class="empty">Aucune tâche pour l\'instant.</p>';
+    const gl=[...new Set(tasks.map(t=>t.group).filter(Boolean))];
+    const ideaHtml=ideas.length?`<ul class="list">${ideas.map(i=>`<li class="idea"><span class="tx" tabindex="0" data-edit="items" data-field="text" data-id="${esc(i.id)}">${esc(i.text)}</span><span class="tools"><button class="ic" type="button" data-act="promote" data-id="${esc(i.id)}" aria-label="En faire une tâche" title="En faire une tâche">${IC.up}</button><button class="ic" type="button" data-act="del" data-coll="items" data-id="${esc(i.id)}" aria-label="Supprimer">${IC.trash}</button></span></li>`).join('')}</ul>`:'<p class="empty">Notez ici vos idées pour cette étape.</p>';
+    const live_=cl.filter(c=>!c.dismissed),gone=cl.filter(c=>c.dismissed);
+    const clHtml=cl.length?`<details class="claude"><summary>Idées de Claude, facultatives (${live_.length})</summary>${live_.map(c=>`<div class="cl"><div>${esc(c.text)}</div><div class="act"><button class="btn small" type="button" data-act="adopt" data-id="${esc(c.id)}">Adopter</button><button class="btn small ghost" type="button" data-act="dismiss" data-id="${esc(c.id)}">Écarter</button></div></div>`).join('')}${gone.length?`<div class="cl"><button class="btn small ghost" type="button" data-act="restore" data-step="${sid}">Revoir les idées écartées (${gone.length})</button></div>`:''}</details>`:'';
+    return `<section class="band step${full?' full':''}" id="${sid}"><div class="wrap"><div class="shead"><div class="num">${sid==='s0'?'?':esc(s.n)}</div><h2><span class="tx" tabindex="0" data-edit="steps" data-field="title" data-id="${sid}">${esc(s.title)}</span></h2><p class="goal"><span class="tx" tabindex="0" data-edit="steps" data-field="goal" data-id="${sid}">${esc(s.goal)}</span></p><div class="sprog"><span>${done} sur ${tasks.length}</span><div class="bar"><i style="width:${tasks.length?done/tasks.length*100:0}%"></i></div></div>
+      <div class="tbox"><div class="tline"><span>Temps passé : <b class="mono" data-spent="${sid}">${dur(spent(sid))}</b> sur environ <b>${hrs(s.est)}</b></span>${timerBtn(sid)}</div><div class="bar thin"><i data-tbar="${sid}"></i></div>${others(sid)}</div></div>
+      <div class="cols"><div class="card"><h3>Ce qu'on fait</h3>${taskHtml}<form class="add" data-step="${sid}"><input class="f" name="text" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche" maxlength="300"><input class="f" name="group" placeholder="Groupe" aria-label="Groupe de la tâche" list="g-${sid}" maxlength="60"><datalist id="g-${sid}">${gl.map(g=>`<option value="${esc(g)}">`).join('')}</datalist><button class="btn" type="submit">Ajouter</button></form>${s.end?`<div class="fin"><b>Fin de l'étape :</b> <span class="tx" tabindex="0" data-edit="steps" data-field="end" data-id="${sid}">${esc(s.end)}</span></div>`:''}</div>
+      <div class="side"><div class="card"><h3>Nos idées pour cette étape <small>${ideas.length}</small></h3>${ideaHtml}<form class="addidea" data-step="${sid}"><textarea class="f" name="text" rows="1" placeholder="Une idée pour cette étape" aria-label="Nouvelle idée pour l'étape" maxlength="600"></textarea><button class="btn ghost" type="submit">Noter</button></form></div>${clHtml}</div></div></div></section>`;
+  }).join('');
+  const open=[...document.querySelectorAll('details.claude[open]')].map(d=>d.closest('.step').id);
+  $('steps').innerHTML=html||`<section class="band"><div class="wrap"><p class="empty">${loaded?'Le plan est vide pour l\'instant.':'Chargement du plan.'}</p></div></section>`;
+  open.forEach(id=>{const d=document.querySelector(`#${id} details.claude`);if(d)d.open=true});
+  $('route').innerHTML=route;
+  $('totalTxt').textContent=`${dn} sur ${all} tâches faites`;
+  $('totalBar').style.width=(all?dn/all*100:0)+'%';
+  $('offers').innerHTML=sorted(D.offers).map(o=>`<div class="offer${o.pack?' pack':''}${o.box?' box':''}"><b class="tx" tabindex="0" data-edit="offers" data-field="name" data-id="${esc(o.id)}">${esc(o.name)}</b><div class="price"><span class="tx" tabindex="0" data-edit="offers" data-field="price" data-id="${esc(o.id)}">${esc(o.price)}</span></div><div class="net"><span class="tx" tabindex="0" data-edit="offers" data-field="network" data-id="${esc(o.id)}">${esc(o.network)}</span></div><div><span class="tx" tabindex="0" data-edit="offers" data-field="content" data-id="${esc(o.id)}">${esc(o.content)}</span></div></div>`).join('');
+}
+function stepOptions(sel){return ORDER.filter(s=>D.steps[s]).map(s=>`<option value="${s}"${s===sel?' selected':''}>${esc(stepTitle(s))}</option>`).join('')}
+function renderIdeas(){
+  const secs=sorted(D.ideaSections),ids=new Set(secs.map(s=>s.id));
+  const notesOf=sid=>list(D.notes).filter(n=>sid===null?!ids.has(n.section):n.section===sid).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.createdAt||0)-(a.createdAt||0));
+  const qs=$('quickSec'),cur=qs.value;
+  qs.innerHTML=secs.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('');
+  if(cur&&ids.has(cur))qs.value=cur;
+  const card=n=>`<li class="note${n.pinned?' pin':''}"><div><span class="tx" tabindex="0" data-edit="notes" data-field="text" data-id="${esc(n.id)}">${esc(n.text)}</span></div><div class="nmeta"><span>${esc(name(n.uid))}${day(n.createdAt)?' · '+esc(day(n.createdAt)):''}</span>${n.sentTo&&D.steps[n.sentTo]?`<span class="tag">Dans ${esc(stepTitle(n.sentTo))}</span>`:''}</div><div class="nact"><button class="ic${n.pinned?' on':''}" type="button" data-act="pin" data-id="${esc(n.id)}" aria-pressed="${n.pinned?'true':'false'}" aria-label="Épingler" title="Épingler">${n.pinned?IC.star:IC.starOff}</button><select class="send" data-id="${esc(n.id)}" aria-label="Envoyer dans une étape du BP"><option value="">Vers le BP</option>${stepOptions('')}</select><button class="ic" type="button" data-act="del" data-coll="notes" data-id="${esc(n.id)}" aria-label="Supprimer">${IC.trash}</button></div></li>`;
+  const secHtml=s=>{const ns=notesOf(s.id);return `<div class="sec"><div class="sechead"><h3><span class="tx" tabindex="0" data-edit="ideaSections" data-field="title" data-id="${esc(s.id)}">${esc(s.title)}</span></h3><span class="tools"><small>${ns.length}</small>${ns.length?'':`<button class="ic" type="button" data-act="del" data-coll="ideaSections" data-id="${esc(s.id)}" aria-label="Supprimer la section" title="Supprimer la section">${IC.trash}</button>`}</span></div><ul class="list">${ns.map(card).join('')||'<li class="empty">Rien pour l\'instant.</li>'}</ul><form class="addnote" data-sec="${esc(s.id)}"><textarea class="f" name="text" rows="1" placeholder="Ajouter ici" aria-label="Nouvelle idée dans ${esc(s.title)}" maxlength="1000"></textarea><button class="btn ghost" type="submit">Noter</button></form></div>`};
+  const orph=notesOf(null);
+  $('board').innerHTML=secs.map(secHtml).join('')+(orph.length?`<div class="sec"><div class="sechead"><h3>Sans section</h3><small>${orph.length}</small></div><ul class="list">${orph.map(card).join('')}</ul></div>`:'')+`<div class="sec newsec"><h3>Nouvelle section</h3><form class="addsec"><input class="f" name="title" placeholder="Nom de la section" aria-label="Nom de la nouvelle section" maxlength="60"><button class="btn ghost" type="submit">Créer</button></form></div>`;
+}
+function renderTime(){
+  const r=myRun();
+  $('trows').innerHTML=ORDER.filter(s=>D.steps[s]).map(s=>{const run=Object.values(D.running).some(x=>x.since&&x.step===s);return `<div class="trow${run?' run':''}"><div class="tname"><b>${esc(D.steps[s].title)}</b><small>${s==='s0'?'À définir':'Étape '+esc(D.steps[s].n)}</small></div><div><small>Estimé</small><b><span class="tx mono" tabindex="0" data-edit="steps" data-field="est" data-type="num" data-id="${s}">${esc(String(Math.round((Number(D.steps[s].est)||0)*10)/10).replace('.',','))}</span> h</b></div><div><small>Passé</small><b class="mono" data-spent="${s}">${dur(spent(s))}</b></div><div><small>Reste</small><b class="mono" data-left="${s}"></b></div><div class="tact">${timerBtn(s)}${others(s)}</div><div class="bar thin"><i data-tbar="${s}"></i></div></div>`}).join('')+`<div class="trow tot"><div class="tname"><b>Total</b><small>Toutes les étapes</small></div><div><small>Estimé</small><b>${hrs(est('all'))}</b></div><div><small>Passé</small><b class="mono" data-spent="all">${dur(spent('all'))}</b></div><div><small>Reste</small><b class="mono" data-left="all"></b></div><div></div></div>`;
+  const ts=$('addtimeStep'),cur=ts.value;ts.innerHTML=stepOptions(cur||'s1');
+  const ses=list(D.sessions).sort((a,b)=>(b.end||0)-(a.end||0)).slice(0,60);
+  $('hist').innerHTML=ses.length?ses.map(x=>`<li><span class="m">${esc(when(x.end))}${x.manual?' · à la main':''}</span><span>${esc(stepTitle(x.step))}</span><span class="m">${esc(name(x.uid))}</span><span class="mono"><span class="tx" tabindex="0" data-edit="sessions" data-field="min" data-type="num" data-id="${esc(x.id)}">${Math.round((Number(x.ms)||0)/60000)}</span> min</span><span class="tools"><button class="ic" type="button" data-act="del" data-coll="sessions" data-id="${esc(x.id)}" aria-label="Supprimer la session">${IC.trash}</button></span></li>`).join(''):'<li class="empty">Aucune session pour l\'instant. Lancez un timer sur une étape.</li>';
+}
+function live(){
+  const now=Date.now();
+  document.querySelectorAll('[data-since]').forEach(el=>{el.textContent=clock(now-Number(el.dataset.since))});
+  document.querySelectorAll('[data-spent]').forEach(el=>{el.textContent=dur(spent(el.dataset.spent))});
+  document.querySelectorAll('[data-left]').forEach(el=>{const s=el.dataset.left,left=est(s)*3600000-spent(s);el.textContent=left>=0?dur(left):'dépassé de '+dur(-left)});
+  document.querySelectorAll('[data-tbar]').forEach(el=>{const s=el.dataset.tbar,e=est(s)*3600000,sp=spent(s);el.style.width=(e?Math.min(100,sp/e*100):0)+'%';el.classList.toggle('over',!!e&&sp>e)});
+  const r=myRun();document.title=(r?clock(now-r.since)+' · ':'')+'Tableau de bord SAAS 1';
+}
+setInterval(live,1000);
+
+/* écriture */
+function lockRO(){ro=true;document.body.classList.add('ro');setStatus('ro');render()}
+function write(path,fn,isSet){
+  if(ro||!db)return;
+  inflight++;setStatus('saving');
+  chain[path]=(chain[path]||Promise.resolve()).then(()=>ro?null:fn(db.doc(path))).catch(e=>{
+    const c=e&&e.code;
+    if(c==='not_granted'||c==='revoked'||(c==='invalid_argument'&&isSet))lockRO();
+    else if(c==='quota_exceeded')setStatus('full');
+    else if(c!=='invalid_argument')setStatus('err');
+  }).finally(()=>{inflight--;if(!inflight&&!ro&&st.dataset.s==='saving')setStatus(LOCAL?'local':'ok')});
+}
+function patch(coll,id,data){const o=D[coll][id];if(!o)return;D[coll][id]=Object.assign({},o,data);render();write(`${coll}/${id}`,ref=>ref.update(data))}
+function create(coll,data){if(!db||ro)return null;const ref=db.collection(coll).doc();D[coll][ref.id]=data;render();write(coll+'/'+ref.id,r=>r.set(data),true);return ref.id}
+const maxOrder=(obj,f)=>Math.max(0,...Object.values(obj).filter(f||(()=>true)).map(i=>Number(i.order)||0));
+function addItem(step,kind,text,group){return create('items',{step,kind,text,group:group||'',done:false,dismissed:false,order:maxOrder(D.items,i=>i.step===step)+1,createdAt:Date.now()})}
+function startTimer(step){
+  if(!db||ro||!meKey)return;
+  const r=myRun();if(r&&r.step===step)return;
+  if(r)stopTimer(true);
+  const data={step,since:Date.now(),uid:me};
+  D.running[meKey]=data;render();write('running/'+meKey,x=>x.set(data),true);
+}
+function stopTimer(quiet){
+  const r=myRun();if(!r||!db||ro)return;
+  const end=Date.now(),ms=Math.max(0,end-Number(r.since));
+  delete D.running[meKey];
+  if(ms>=30000)create('sessions',{step:r.step,uid:me,start:Number(r.since),end,ms,manual:false});
+  write('running/'+meKey,x=>x.delete());
+  render();
+  if(!quiet)toast(ms>=30000?`${dur(ms)} enregistrées sur ${stepTitle(r.step)}`:'Moins de 30 secondes : rien d\'enregistré',false);
+}
+let lastDel=null,toastT=null;
+function toast(msg,undo){const t=$('toast');$('toastTxt').textContent=msg;$('undo').style.display=undo?'':'none';t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('on');lastDel=null},6000)}
+$('undo').addEventListener('click',()=>{if(!lastDel)return;const {coll,id,data}=lastDel;D[coll][id]=data;render();write(coll+'/'+id,r=>r.set(data),true);lastDel=null;$('toast').classList.remove('on')});
+const DELMSG={items:'Supprimé',notes:'Idée supprimée',sessions:'Session supprimée',ideaSections:'Section supprimée'};
+
+/* événements */
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){showTab(tb.dataset.tab,true);return}
+  const b=e.target.closest('[data-act]');if(b){
+    if(ro||!db)return;
+    const id=b.dataset.id,a=b.dataset.act;
+    if(a==='start')return startTimer(b.dataset.step);
+    if(a==='stop')return stopTimer(false);
+    if(a==='del'){const coll=b.dataset.coll;if(!D[coll]||!D[coll][id])return;const data=Object.assign({},D[coll][id]);lastDel={coll,id,data};delete D[coll][id];render();write(coll+'/'+id,r=>r.delete());toast(DELMSG[coll]||'Supprimé',true);return}
+    if(a==='pin'){if(D.notes[id])patch('notes',id,{pinned:!D.notes[id].pinned});return}
+    if(a==='restore'){sorted(D.items).filter(i=>i.step===b.dataset.step&&i.kind==='claude'&&i.dismissed).forEach(i=>patch('items',i.id,{dismissed:false}));return}
+    if(!D.items[id])return;
+    if(a==='toggle')patch('items',id,{done:!D.items[id].done});
+    if(a==='promote')patch('items',id,{kind:'task',group:'Nos idées'});
+    if(a==='adopt')patch('items',id,{kind:'task',group:'Idées adoptées'});
+    if(a==='dismiss')patch('items',id,{dismissed:true});
+    return;
+  }
+  const t=e.target.closest('.tx[data-edit]');if(t&&!ro&&db&&t.getAttribute('contenteditable')!=='true')startEdit(t);
+});
+document.addEventListener('change',e=>{
+  const s=e.target;
+  if(s.id==='hideDone')return document.body.classList.toggle('hide-done',s.checked);
+  if(s.matches('select.send')&&s.value){
+    const n=D.notes[s.dataset.id],step=s.value;s.value='';formFocus=false;
+    if(!n||ro||!db)return;
+    addItem(step,'task',n.text,'Depuis nos idées');patch('notes',s.dataset.id,{sentTo:step});
+    toast('Ajoutée comme tâche dans '+stepTitle(step),false);
+  }
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.matches&&t.matches('.tx[data-edit]')){
+    if(t.getAttribute('contenteditable')!=='true'){if(e.key==='Enter'&&!ro&&db){e.preventDefault();startEdit(t)}return}
+    if(e.key==='Enter'){e.preventDefault();t.blur()}
+    if(e.key==='Escape'){t.dataset.cancel='1';t.blur()}
+  }
+  if(t.matches&&t.matches('form textarea')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();t.form.requestSubmit()}
+});
+function startEdit(t){
+  editing=t.dataset.id+':'+t.dataset.field;t.dataset.before=t.textContent;
+  t.setAttribute('contenteditable','true');t.focus();
+  const r=document.createRange();r.selectNodeContents(t);if(t.dataset.type!=='num')r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  t.addEventListener('blur',()=>{
+    const v=t.textContent.replace(/\s+/g,' ').trim(),was=t.dataset.before,coll=t.dataset.edit,field=t.dataset.field,id=t.dataset.id;
+    t.removeAttribute('contenteditable');editing=null;
+    if(t.dataset.cancel||!v||v===was){delete t.dataset.cancel;t.textContent=was;if(pending)render();return}
+    if(t.dataset.type==='num'){
+      const n=parseFloat(v.replace(',','.').replace(/[^0-9.]/g,''));
+      if(!isFinite(n)||n<0||n>100000){t.textContent=was;if(pending)render();return}
+      patch(coll,id,field==='min'?{ms:Math.round(n*60000)}:{[field]:Math.round(n*10)/10});
+    }else patch(coll,id,{[field]:v.slice(0,1000)});
+    if(pending)render();
+  },{once:true});
+}
+document.addEventListener('submit',e=>{
+  const f=e.target;e.preventDefault();
+  if(ro||!db)return;
+  formFocus=false;
+  if(f.id==='addtime'){const m=Number(f.elements.min.value);if(!(m>0))return;const end=Date.now();create('sessions',{step:f.elements.step.value,uid:me,start:end-m*60000,end,ms:Math.round(m*60000),manual:true});f.elements.min.value='';toast(`${dur(m*60000)} ajoutées`,false);return}
+  if(f.classList.contains('addsec')){const v=(f.elements.title.value||'').trim();if(!v)return;f.elements.title.value='';create('ideaSections',{title:v.slice(0,60),order:maxOrder(D.ideaSections)+1});return}
+  const text=(f.elements.text&&f.elements.text.value||'').trim();if(!text)return;
+  f.elements.text.value='';
+  if(f.id==='quick'){const sec=f.elements.section.value;create('notes',{section:sec,text:text.slice(0,1000),createdAt:Date.now(),pinned:false,uid:me||'',sentTo:''});setTimeout(()=>{const n=$('quick').elements.text;n.focus()},30);return}
+  if(f.classList.contains('addnote')){const sec=f.dataset.sec;create('notes',{section:sec,text:text.slice(0,1000),createdAt:Date.now(),pinned:false,uid:me||'',sentTo:''});setTimeout(()=>{const n=document.querySelector(`form.addnote[data-sec="${CSS.escape(sec)}"] textarea`);if(n)n.focus()},30);return}
+  if(f.classList.contains('add'))addItem(f.dataset.step,'task',text,(f.elements.group.value||'').trim());
+  if(f.classList.contains('addidea'))addItem(f.dataset.step,'idea',text,'');
+  const s=f.dataset.step;setTimeout(()=>{const n=document.querySelector(`#${s} form.${f.classList.contains('add')?'add':'addidea'} [name=text]`);if(n)n.focus()},30);
+});
+
+/* onglets */
+const TABS=['bp','idees','temps'];
+function showTab(t,push){
+  if(!TABS.includes(t))t='bp';
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));
+  TABS.forEach(x=>{$('view-'+x).hidden=x!==t});
+  if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+}
+function fromHash(){const h=location.hash.slice(1);if(h==='idees'||h==='temps')showTab(h);else{showTab('bp');if(/^s[0-4]$/.test(h)){const el=$(h);if(el)el.scrollIntoView()}}}
+window.addEventListener('hashchange',fromHash);
+
+/* noms */
+let resolving=false;
+async function resolveNames(){
+  if(!user||typeof user.profiles!=='function'||resolving)return;
+  const ids=[...new Set([...Object.values(D.running),...Object.values(D.sessions),...Object.values(D.notes)].map(x=>x.uid).filter(u=>u&&u!==me&&!(u in NAMES)))];
+  if(!ids.length)return;
+  resolving=true;
+  try{const ps=await user.profiles(ids);ids.forEach(id=>{NAMES[id]=(ps&&ps[id]&&ps[id].name)||''})}catch(e){ids.forEach(id=>{NAMES[id]=''})}
+  resolving=false;render();
+}
+
+/* sauvegarde Netlify Blobs (partagée) */
+const CODE_KEY='saas1-dashboard-code';
+function seedObj(){try{return JSON.parse($('seed').textContent)}catch(e){return {}}}
+function askCode(){
+  return new Promise(resolve=>{
+    const gate=$('gate'),form=$('gateForm'),inp=$('gateCode'),err=$('gateErr');
+    gate.hidden=false;err.textContent='';inp.value='';setTimeout(()=>inp.focus(),50);
+    form.onsubmit=e=>{e.preventDefault();const v=(inp.value||'').trim();if(!v){err.textContent='Indiquez le code.';return}gate.hidden=true;resolve(v)};
+  });
+}
+async function createNetlifyDb(code){
+  const headers=()=>({'Content-Type':'application/json','X-Dashboard-Code':code});
+  let S=null;const subs={};let saveTimer=null;let pollTimer=null;let busy=false;let lastSaved=0;
+  const snap=c=>({docs:Object.entries(S[c]||{}).map(([id,v])=>({id,exists:true,data:()=>v})),metadata:{fromCache:false,hasPendingWrites:false}});
+  const emit=c=>(subs[c]||[]).forEach(cb=>cb(snap(c)));
+  const emitAll=()=>Object.keys(subs).forEach(emit);
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+  async function pull(){
+    const res=await fetch('/api/state',{headers:headers(),cache:'no-store'});
+    if(res.status===401)throw Object.assign(new Error('auth'),{code:'revoked'});
+    if(!res.ok)throw new Error('load');
+    const payload=await res.json();
+    if(payload.empty||!payload.data){
+      S=seedObj();
+      await push(true);
+      return;
+    }
+    S=payload.data;
+    lastSaved=Number(S._savedAt)||0;
+  }
+  async function push(force){
+    if(busy&&!force)return;
+    busy=true;setStatus('saving');
+    try{
+      const body=Object.assign({},S,{_savedAt:Date.now()});
+      const res=await fetch('/api/state',{method:'PUT',headers:headers(),body:JSON.stringify(body)});
+      if(res.status===401)throw Object.assign(new Error('auth'),{code:'revoked'});
+      if(!res.ok)throw new Error('save');
+      const out=await res.json();
+      S._savedAt=out.savedAt||body._savedAt;
+      lastSaved=Number(S._savedAt)||Date.now();
+      setStatus('ok');
+    }finally{busy=false}
+  }
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>{push(false).catch(e=>{if(e&&e.code==='revoked')lockRO();else setStatus('err')})},400);
+  }
+  await pull();
+
+  pollTimer=setInterval(async()=>{
+    if(busy||editing||formFocus||document.hidden)return;
+    try{
+      const res=await fetch('/api/state',{headers:headers(),cache:'no-store'});
+      if(!res.ok)return;
+      const payload=await res.json();
+      if(payload.empty||!payload.data)return;
+      const remoteAt=Number(payload.data._savedAt)||0;
+      if(remoteAt>lastSaved){
+        S=payload.data;lastSaved=remoteAt;emitAll();
+      }
+    }catch(e){}
+  },4000);
+
+  const ref=path=>{
+    const [c,id]=path.split('/');
+    return {id,path,
+      set:async v=>{(S[c]=S[c]||{})[id]=clone(v);emit(c);scheduleSave()},
+      update:async v=>{if(!S[c]||!S[c][id])throw {code:'invalid_argument'};S[c][id]=Object.assign({},S[c][id],clone(v));emit(c);scheduleSave()},
+      delete:async()=>{if(S[c])delete S[c][id];emit(c);scheduleSave()}};
+  };
+  return {doc:ref,
+    collection:c=>({doc:id=>ref(c+'/'+(id||rid())),onSnapshot:cb=>{(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>cb(snap(c)),0);return ()=>{}}}),
+    exportData:()=>clone(S),
+    importData:async o=>{S=clone(o);await push(true);emitAll()}};
+}
+
+/* sans Claude : repli navigateur si le cloud est indisponible */
+/* sans Claude : les données restent dans ce navigateur */
+const LKEY='saas1-tableau-de-bord';
+function localDb(){
+  let S=null;try{S=JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){}
+  if(!S||typeof S!=='object'){try{S=JSON.parse($('seed').textContent)}catch(e){S={}}}
+  const subs={};
+  const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){setStatus('err')}};
+  const snap=c=>({docs:Object.entries(S[c]||{}).map(([id,v])=>({id,exists:true,data:()=>v})),metadata:{fromCache:false,hasPendingWrites:false}});
+  const emit=c=>(subs[c]||[]).forEach(cb=>cb(snap(c)));
+  const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const ref=path=>{const [c,id]=path.split('/');return {id,path,
+    set:async v=>{(S[c]=S[c]||{})[id]=clone(v);save();emit(c)},
+    update:async v=>{if(!S[c]||!S[c][id])throw {code:'invalid_argument'};S[c][id]=Object.assign({},S[c][id],clone(v));save();emit(c)},
+    delete:async()=>{if(S[c])delete S[c][id];save();emit(c)}}};
+  window.addEventListener('storage',e=>{if(e.key===LKEY){try{S=JSON.parse(e.newValue||'{}')||{}}catch(x){}Object.keys(subs).forEach(emit)}});
+  return {doc:ref,
+    collection:c=>({doc:id=>ref(c+'/'+(id||rid())),onSnapshot:cb=>{(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>cb(snap(c)),0);return ()=>{}}}),
+    exportData:()=>clone(S),
+    importData:o=>{S=clone(o);save();Object.keys(subs).forEach(emit)}};
+}
+$('exportBtn').addEventListener('click',()=>{
+  if(!db||!db.exportData)return;
+  const blob=new Blob([JSON.stringify(db.exportData(),null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='saas1_donnees.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f||!db||!db.importData)return;
+  const r=new FileReader();
+  r.onload=async()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.steps)throw 0;if(!confirm('Remplacer les données actuelles par celles du fichier ?'))return;await db.importData(o);toast('Données importées',false)}catch(x){toast('Ce fichier ne contient pas de données du tableau de bord',false)}};
+  r.readAsText(f);e.target.value='';
+});
+
+async function init(){
+  let d=null;
+  if(window.claude&&typeof window.claude.use==='function'){try{d=await window.claude.use('db')}catch(e){}}
+  if(!d){
+    let code='';try{code=sessionStorage.getItem(CODE_KEY)||''}catch(e){}
+    if(!code)code=await askCode();
+    try{
+      d=await createNetlifyDb(code);
+      try{sessionStorage.setItem(CODE_KEY,code)}catch(e){}
+      LOCAL=false;$('localbar').hidden=false;
+      const hint=$('saveHint');if(hint)hint.innerHTML='<b>Sauvegarde en ligne :</b> vos changements sont enregistrés sur Netlify et partagés entre vous deux. Vous pouvez aussi exporter une copie de secours.';
+    }catch(e){
+      if(e&&e.code==='revoked'){
+        try{sessionStorage.removeItem(CODE_KEY)}catch(x){}
+        $('gateErr').textContent='Code incorrect. Réessayez.';
+        $('gate').hidden=false;
+        d=null;
+        // retry once via recursive ask
+        const again=await askCode();
+        try{d=await createNetlifyDb(again);try{sessionStorage.setItem(CODE_KEY,again)}catch(x){}LOCAL=false;$('localbar').hidden=false}catch(e2){d=localDb();LOCAL=true;$('localbar').hidden=false;const hint=$('saveHint');if(hint)hint.innerHTML='<b>Mode hors-ligne :</b> enregistrement seulement dans ce navigateur. Vérifiez le code ou la connexion Netlify.';}
+      }else{
+        d=localDb();LOCAL=true;$('localbar').hidden=false;
+        const hint=$('saveHint');if(hint)hint.innerHTML='<b>Mode hors-ligne :</b> le cloud est indisponible. Les données restent dans ce navigateur.';
+      }
+    }
+  }
+  db=d;
+  if(!LOCAL){try{user=window.claude&&typeof window.claude.use==='function'?await window.claude.use('user'):null}catch(e){user=null}}
+  try{me=user&&typeof user.id==='function'?await user.id():null}catch(e){me=null}
+  if(!me){try{me=localStorage.getItem('bp-device')}catch(e){}if(!me){me='appareil-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('bp-device',me)}catch(e){}}}
+  meKey=String(me).replace(/[^A-Za-z0-9_.~:@+-]/g,'_').slice(0,120);if(!meKey||meKey==='.'||meKey==='..')meKey='moi';
+  const timer=setTimeout(()=>{if(!loaded)setStatus('slow')},10000);
+  const seen={};
+  Object.keys(D).forEach(key=>db.collection(key).onSnapshot(snap=>{
+    const next={};snap.docs.forEach(doc=>{if(doc.exists)next[doc.id]=Object.assign({},doc.data())});
+    D[key]=next;
+    if(!snap.metadata.fromCache){seen[key]=true;if(Object.keys(D).every(k=>seen[k])){loaded=true;clearTimeout(timer)}if(!ro&&!inflight&&st.dataset.s!=='full')setStatus(LOCAL?'local':'ok')}
+    render();
+    if(key==='running'||key==='sessions'||key==='notes')resolveNames();
+  },err=>{clearTimeout(timer);loaded=true;if(err&&err.code==='revoked')lockRO();else{setStatus('err');render()}}));
+}
+fromHash();render();init();
+}
+</script>
+</body>
+</html>
